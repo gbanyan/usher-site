@@ -14,7 +14,7 @@ export const EN_COPY = {
     about: "About",
     usherSyndrome: "Usher Syndrome",
     purpose: "Purpose",
-    structure: "Structure",
+    structure: "Organizational Structure",
     message: "President's Message",
     logo: "Logo",
     relatedNews: "News",
@@ -25,7 +25,7 @@ export const EN_COPY = {
     updates: "Updates",
     notices: "Notices",
     blog: "Blog",
-    contact: "Contact",
+    contact: "Contact Us",
   },
   home: {
     slides: [
@@ -38,13 +38,13 @@ export const EN_COPY = {
       {
         title: "Usher Syndrome Support Group",
         content:
-          "We are deafblind people and families, supporting each other so no one is alone.",
+          "We are individuals living with both vision and hearing loss, and their families. Together, we support one another, so no one has to face the journey alone.",
         button: "Our Community",
       },
       {
         title: "Deafblindness",
         content:
-          "Helping people in our community and others facing similar circumstances meet life's challenges together.",
+          "Supporting individuals and families facing similar challenges, and helping one another navigate the difficulties of everyday life.",
         button: "Contact Us",
       },
     ],
@@ -73,7 +73,7 @@ export const EN_COPY = {
     ],
     communityTitle: "Deafblind Community Challenges",
     communityContent:
-      "In Taiwan, apart from people with Usher syndrome, an extremely small group of people also experience direct impacts on both vision and hearing due to various causes, including proven or unconfirmed pathogenic genes and acquired factors. As a result, they are deprived of two of the most important channels for communicating with the world. Unfortunately, because this community is so small and its members have unique dual-sensory experiences, traditional accessibility designs and resources are not always applicable. Their extremely rare genetic profiles also make it harder to attract medical research and care resources within the rare disease community. The shared challenges of people with Usher syndrome and these communities are a core focus of our association.",
+      "In Taiwan, beyond individuals with Usher syndrome, a small and often overlooked population experiences combined vision and hearing impairment arising from various causes, including confirmed or suspected pathogenic genetic variants and acquired conditions. These individuals face significant challenges in accessing and interacting with the world, as both vision and hearing—two essential channels of communication—are compromised.\n\nDue to the small size of this population and the unique challenges associated with dual sensory impairment, conventional accessibility solutions and support services often fail to adequately address their needs. Furthermore, the rarity and genetic heterogeneity of these conditions make it particularly difficult to attract sufficient attention, medical research, and healthcare resources, even within the rare disease community.\n\nRecognizing these shared challenges, our association is committed to supporting individuals with Usher syndrome and others living with combined vision and hearing impairment, fostering mutual support, improving access to resources, and ensuring that no one has to face these challenges alone.",
     storiesButton: "Our Community",
     storiesTitle: "Patient Stories",
     storiesFallback:
@@ -81,21 +81,21 @@ export const EN_COPY = {
     storiesFallbackLink: "All stories (Chinese)",
     latestNews: "Latest News",
     relatedNews: "News",
-    more: "View More",
+    more: "More",
     unavailableTitle: "Latest content temporarily unavailable",
     unavailableDescription:
       "Please refresh the page later, or use the navigation above to explore each content category.",
     supportEyebrow: "Volunteer · Donate · Partner",
     supportTitle: "All forms of support and sponsorship are welcome!",
     contactButton: "Contact Us",
-    documentaryTitle: "Hearing and Seeing the Melody of Happiness",
+    documentaryTitle: "A Blissful Audiovisual Concerto",
     documentaryContent:
-      "Director: Feng-Ming Hsu\n\nAfter a year of preparation and more than three years of filming, this documentary follows an Indigenous family living deep in the mountains of Nan'ao. All three children were born with hearing loss, and upon entering adolescence they faced the additional challenge of impending vision loss. Through three years of long-term observation, accompanied by molecular genetics and modern technology, the film documents their intertwined lives and choices—and how technology and family love help them navigate the valleys and shadows of life.",
-    partners: "Partners",
+      "Director: Feng-Ming Hsu\n\nFollowing a year of preparation and more than seven years of filming and postproduction, this documentary tells the story of an Indigenous family living in the remote mountains of Nanao, Taiwan. All three children were born with hearing impairment and, as they entered adolescence, began facing the prospect of progressive vision loss.\n\nThrough intimate, long-term observation, the documentary captures the family's daily struggles, difficult decisions, and unwavering bonds. Interweaving personal stories with advances in molecular genetics and modern technology, the film explores how scientific progress and the enduring love of family offer hope, resilience, and new possibilities as they navigate life's uncertainties and challenges.",
+    partners: "Partnerships",
   },
   footer: {
     summary:
-      "Dedicated to promoting Usher syndrome research, supporting people with Usher syndrome and their families, and fostering social awareness and understanding of deafblindness.",
+      "Dedicated to promoting Usher syndrome research, supporting people with Usher syndrome and their families, and fostering social awareness and understanding of deaf-blindness.",
     quickLinks: "Links",
     social: "Social",
     contact: "Contact",
