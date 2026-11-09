@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DONATION_INFO,
+  extractContactContent,
   formatDonationAccount,
   formatPhoneForDisplay,
   getPhoneHref,
@@ -27,5 +28,26 @@ describe("donation account", () => {
     expect(formatDonationAccount(DONATION_INFO)).toBe(
       "帳戶 台北富邦銀行 帳號 82120000204387"
     );
+  });
+});
+
+describe("extractContactContent", () => {
+  it.each([
+    "## 捐款管道\n\n（待建立金流）",
+    "## 捐款管道\n\n(待建立金流）",
+    "## 捐款管道\n\n（待建立金流)",
+    "## 捐款管道\n\n(待建立金流)",
+  ])("detects the donation placeholder and drops the section (%#)", (content) => {
+    const result = extractContactContent(content);
+    expect(result.donationPending).toBe(true);
+    expect(result.content).not.toContain("待建立金流");
+    expect(result.content).not.toContain("捐款管道");
+  });
+
+  it("passes real content through untouched", () => {
+    const content = "## 捐款管道\n\n請匯款至本會帳戶。";
+    const result = extractContactContent(content);
+    expect(result.donationPending).toBe(false);
+    expect(result.content).toBe(content);
   });
 });

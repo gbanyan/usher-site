@@ -1,5 +1,5 @@
 import type { ArticleSummary, PublicDocumentSummary } from "./types";
-import { getDocumentUpdatedAt } from "./transform";
+import { getDocumentUpdatedAt } from "./public-documents";
 import { ARTICLE_SECTION_CONFIG, articlesInSection, canonicalPath, type ArticleSectionType } from "./article-sections";
 
 export interface SitemapEntry {

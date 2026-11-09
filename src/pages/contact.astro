@@ -9,12 +9,12 @@ import {
   DONATION_INFO,
   FACEBOOK_GROUP_URL,
   LINE_GROUP_INVITE_URL,
+  extractContactContent,
   formatDonationAccount,
   formatPhoneForDisplay,
   getPhoneHref,
 } from "../lib/contact";
-import { extractContactContent } from "../lib/transform";
-import { findGovernanceDocuments } from "../lib/governance";
+import { findGovernanceDocuments } from "../lib/public-documents";
 
 const [page, documents, organization] = await Promise.all([
   getPage("contact"),
@@ -24,10 +24,10 @@ const [page, documents, organization] = await Promise.all([
 
 const { content: contactContent, donationPending } = extractContactContent(page.content ?? "");
 
-const governanceDocuments = findGovernanceDocuments(documents);
-const incorporationLicense = governanceDocuments["license"] ?? null;
-const incorporationLetter = governanceDocuments["letter"] ?? null;
-const registrationCertificate = governanceDocuments["registration"] ?? null;
+const { byKey: governance } = findGovernanceDocuments(documents);
+const incorporationLicense = governance.license ?? null;
+const incorporationLetter = governance.letter ?? null;
+const registrationCertificate = governance.registration ?? null;
 
 const SOCIAL_LINKS = [
   {

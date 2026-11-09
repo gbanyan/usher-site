@@ -5,9 +5,7 @@ import PageHeader from "../components/PageHeader.astro";
 import Markdown from "../components/Markdown.astro";
 import { getAllPublicDocuments, getOrganizationProfile, getPage } from "../lib/api";
 import { buildPageMetadata } from "../lib/page-head";
-import { GOVERNANCE_DOCUMENTS, findGovernanceDocuments } from "../lib/governance";
-import { getDocumentUpdatedAt } from "../lib/transform";
-import { formatDate } from "../lib/utils";
+import { GOVERNANCE_DOCUMENTS, documentUpdatedLabel, findGovernanceDocuments, hashPreview } from "../lib/public-documents";
 
 const [page, documents, organization] = await Promise.all([
   getPage("about"),
@@ -18,21 +16,22 @@ const [page, documents, organization] = await Promise.all([
 const title = page.title || "創立目的";
 const description = page.meta_description || "台灣尤塞氏症暨視聽弱協會的創立目的與宗旨";
 
-const governanceDocuments = findGovernanceDocuments(documents);
+const governance = findGovernanceDocuments(documents);
+for (const row of governance.missing) {
+  console.warn(`[about] governance document "${row.title}" not found among public documents (renamed in the CMS?).`);
+}
 const governanceRows = GOVERNANCE_DOCUMENTS.map((item) => {
-  const document = governanceDocuments[item.key] ?? null;
-  const hash = document?.current_version?.file_hash;
-  const updatedAt = getDocumentUpdatedAt(document);
+  const document = governance.byKey[item.key] ?? null;
   return {
     ...item,
     document,
-    hash: hash ? `${hash.slice(0, 16)}...` : null,
-    updatedLabel: updatedAt ? formatDate(updatedAt) : null,
+    hash: hashPreview(document?.current_version?.file_hash),
+    updatedLabel: documentUpdatedLabel(document),
   };
 });
 
-const incorporationLetter = governanceDocuments["letter"] ?? null;
-const registrationCertificate = governanceDocuments["registration"] ?? null;
+const incorporationLetter = governance.byKey.letter ?? null;
+const registrationCertificate = governance.byKey.registration ?? null;
 const DOWNLOAD_BTN = "inline-flex items-center rounded-md border border-white/20 px-3 py-1.5 text-xs font-medium text-gray-200 hover:bg-white/10";
 ---
 

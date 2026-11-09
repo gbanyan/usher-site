@@ -2,8 +2,7 @@
 import { safeUrl } from "../lib/url";
 import PaginationControls from "./PaginationControls.astro";
 import { paginationRootAttrs } from "../lib/paginated-dom";
-import { formatDate } from "../lib/utils";
-import { getDocumentUpdatedAt } from "../lib/transform";
+import { documentUpdatedLabel } from "../lib/public-documents";
 import type { PublicDocumentSummary } from "../lib/types";
 
 interface Props {
@@ -30,7 +29,7 @@ const { documents } = Astro.props;
         {
           documents.map((document) => {
             const detailUrl = `/document/${document.slug}`;
-            const updatedAt = getDocumentUpdatedAt(document);
+            const updatedLabel = documentUpdatedLabel(document);
             return (
               <tr class="align-top hover:bg-white/5">
                 <td class="px-6 py-4">
@@ -60,7 +59,7 @@ const { documents } = Astro.props;
                 </td>
                 <td class="px-6 py-4 text-sm text-gray-200">
                   <p>版本：{document.current_version?.version_number ?? "-"}</p>
-                  <p class="mt-1 text-xs text-gray-400">更新：{updatedAt ? formatDate(updatedAt) : "未設定"}</p>
+                  <p class="mt-1 text-xs text-gray-400">更新：{updatedLabel ?? "未設定"}</p>
                   <p class="mt-1 text-xs text-gray-400">檔案：{document.current_version?.file_size_human ?? "-"}</p>
                 </td>
                 <td class="px-6 py-4">
@@ -94,7 +93,7 @@ const { documents } = Astro.props;
     {
       documents.map((document) => {
         const detailUrl = `/document/${document.slug}`;
-        const updatedAt = getDocumentUpdatedAt(document);
+        const updatedLabel = documentUpdatedLabel(document);
         return (
           <li class="rounded-xl border border-white/15 bg-primary-dark/70 p-4 shadow-sm shadow-black/20">
             <h3 class="text-balance text-base font-semibold text-white">
@@ -116,7 +115,7 @@ const { documents } = Astro.props;
               </div>
               <div>
                 <dt class="sr-only">更新</dt>
-                <dd>更新：{updatedAt ? formatDate(updatedAt) : "未設定"}</dd>
+                <dd>更新：{updatedLabel ?? "未設定"}</dd>
               </div>
             </dl>
             <div class="mt-4 flex flex-nowrap gap-2">

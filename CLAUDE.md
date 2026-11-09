@@ -151,10 +151,10 @@ All five article detail routes (`/blog`, `/notice`, `/story`, `/guides`, `/relat
 - `src/lib/snapshot-layout.ts` — Snapshot file locations, CMS page slugs, attachment paths
 - `src/lib/types.ts` — TypeScript interfaces for API data
 - `src/lib/article-paths.ts` — `getStaticPaths` for `src/pages/[section]/[slug].astro` (fetches, then asks the section catalogue)
-- `src/lib/transform.ts` — Legacy article ↔ public document mapping
-- `src/lib/governance.ts` — Governance document lookup for about/contact pages
+- `src/lib/transform.ts` — Article normalisation (migrated featured-image paths)
+- `src/lib/public-documents.ts` — Public document (協會文件) display rules (update date, hash preview) and the typed governance-document lookup for /about and /contact (missing ones warn at build)
 - `src/lib/article-sections.ts` — Section catalogue: section/listing config, `sectionOf`, `canonicalPath`, `articlesInSection`, `articlesInListing`, `relatedArticles`. Pure; the only place that knows the story/guides curation rule
-- `src/lib/contact.ts` — Organization profile fallbacks and phone/donation helpers
+- `src/lib/contact.ts` — Organisation constants and profile fallback, phone/donation helpers, `extractContactContent` for the /contact CMS copy
 - `src/lib/markdown.ts` — Build-time markdown to sanitised HTML
 - `src/lib/nav.ts` — Navigation model and `toRoutePath()`
 - `src/lib/paginated-dom.ts` — Shared client-side pagination logic; owns the `data-*` markup contract and default page size that PaginatedGrid, DocumentList and PaginationControls spread (DOM-tested with happy-dom)

@@ -44,3 +44,26 @@ export const DONATION_INFO = {
 export function formatDonationAccount(info: typeof DONATION_INFO): string {
   return `帳戶 ${info.bank} 帳號 ${info.accountNumber}`;
 }
+
+const DONATION_PLACEHOLDER_PATTERN = /待建立金流/;
+
+/**
+ * The CMS contact copy carries a “（待建立金流）” placeholder until real
+ * donation information is authored. When the placeholder is present, drop the
+ * placeholder markdown section so the page can render a structured donation
+ * card instead of patching the account number into the copy.
+ */
+export function extractContactContent(content: string): {
+  content: string;
+  donationPending: boolean;
+} {
+  const donationPending = DONATION_PLACEHOLDER_PATTERN.test(content);
+  if (!donationPending) {
+    return { content, donationPending: false };
+  }
+
+  const withoutDonationSection = content
+    .split(/^#{1,6}\s*捐款管道/m)[0]
+    .trim();
+  return { content: withoutDonationSection, donationPending: true };
+}

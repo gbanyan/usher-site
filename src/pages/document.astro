@@ -4,8 +4,7 @@ import PageHeader from "../components/PageHeader.astro";
 import DocumentList from "../components/DocumentList.astro";
 import { getAllPublicDocuments } from "../lib/api";
 import { buildPageMetadata } from "../lib/page-head";
-import { getDocumentUpdatedAt } from "../lib/transform";
-import { formatDate } from "../lib/utils";
+import { latestDocumentUpdateLabel } from "../lib/public-documents";
 
 const documents = await getAllPublicDocuments();
 
@@ -13,16 +12,13 @@ const categoryCount = new Set(
   documents.map((document) => document.category?.slug).filter((slug): slug is string => Boolean(slug))
 ).size;
 
-const latestUpdatedDate = documents
-  .map((document) => getDocumentUpdatedAt(document))
-  .filter((value): value is string => Boolean(value))
-  .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
+const latestUpdate = latestDocumentUpdateLabel(documents);
 
 const stats = [
   { label: "公開文件總數", value: String(documents.length), tabular: true },
   { label: "分類數量", value: String(categoryCount), tabular: true },
   { label: "已索引狀態", value: "公開中", tabular: false },
-  { label: "最近更新日", value: latestUpdatedDate ? formatDate(latestUpdatedDate) : "尚無資料", tabular: true },
+  { label: "最近更新日", value: latestUpdate ?? "尚無資料", tabular: true },
 ];
 ---
 
