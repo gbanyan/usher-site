@@ -57,7 +57,7 @@ The site is **fully static**. There is no server, ISR or revalidation at runtime
 Default is `CONTENT_SOURCE=api`. CI uses `CONTENT_SOURCE=snapshot`, which reads committed `content-snapshots/` instead of the CMS. The two modes are two adapters behind one seam, `src/lib/content-source.ts` (HTTP and snapshot); nothing else branches on the mode. Which snapshot file holds which resource is defined once in `src/lib/snapshot-layout.ts`, shared by the writer script, the snapshot adapter and `check:assets`. A missing snapshot file fails the build, like a CMS error.
 
 1. With the CMS reachable, generate snapshots: `npm run snapshot` (reads `SNAPSHOT_API_URL`, else `CMS_API_URL`; sends `X-Site-Build-Token`).
-2. Commit `content-snapshots/` and, only if snapshot builds must serve file attachments, also `public/attachments/` (plural: the folder `npm run snapshot` downloads into). This differs from the legacy `public/attachment/` (singular) migrated from Hugo. Skip the download with `npm run snapshot -- --skip-attachments`.
+2. Commit `content-snapshots/` and the `public/attachments/` files it references (plural: the folder `npm run snapshot` downloads into; `check:assets` fails when a referenced attachment is missing, and missing ones only warn in `check:build-coverage`). This differs from the legacy `public/attachment/` (singular) migrated from Hugo. Skip the download with `npm run snapshot -- --skip-attachments`.
 
 ### Content Source — Laravel API
 

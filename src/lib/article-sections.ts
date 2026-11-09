@@ -154,14 +154,17 @@ function publishedTime(article: { published_at?: string | null }): number {
   return article.published_at ? new Date(article.published_at).getTime() : 0;
 }
 
-/** Articles shown on a listing page, newest first (undated last). */
+/**
+ * Articles shown on a listing page. Single-section listings keep the CMS order
+ * (pinned first, then newest). 活動與公告 merges two CMS lists, so it is
+ * re-sorted newest first (undated last); pins do not apply across the merge.
+ */
 export function articlesInListing<T extends Classifiable & { published_at?: string | null }>(
   listing: ArticleListingType,
   articles: T[]
 ): T[] {
-  return articles
-    .filter((article) => ARTICLE_SECTION_CONFIG[sectionOf(article)].listing === listing)
-    .sort((a, b) => publishedTime(b) - publishedTime(a));
+  const members = articles.filter((article) => ARTICLE_SECTION_CONFIG[sectionOf(article)].listing === listing);
+  return listing === "news" ? members.sort((a, b) => publishedTime(b) - publishedTime(a)) : members;
 }
 
 /** The listing that breadcrumbs and "back" links of a section point to. */

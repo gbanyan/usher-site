@@ -6,9 +6,10 @@
  *      the sitemap does not exist yet);
  *   b) every internal href the templates emit (pages, nav, search shortcuts,
  *      404 suggestions, assets) resolves to a dist file or a _redirects rule.
- *      Broken links inside CMS-authored content (Markdown.astro marks it with
- *      data-cms-content) are printed as warnings for editors: a content
- *      mistake must not block publishing everything else;
+ *      Broken links in CMS-derived regions (elements marked data-cms-content:
+ *      rendered Markdown, attachment lists, CMS child-page lists) are printed
+ *      as warnings for editors: a content mistake must not block publishing
+ *      everything else;
  *   c) each article section (including public documents) has at least one
  *      detail page;
  *   d) /about links to at least one /document/<slug> page.
@@ -72,7 +73,10 @@ async function existsAsFile(p) {
   }
 }
 
-/** Split a page into template HTML and the CMS-authored regions inside it. */
+/**
+ * Split a page into template HTML and the CMS-derived regions inside it: each
+ * element carrying data-cms-content, up to its matching closing tag.
+ */
 function splitCmsContent(html) {
   const cms = [];
   let template = "";
@@ -80,13 +84,14 @@ function splitCmsContent(html) {
   for (;;) {
     const marker = html.indexOf("data-cms-content", cursor);
     if (marker === -1) break;
-    const start = html.lastIndexOf("<div", marker);
-    const tag = /<\/?div\b/g;
+    const start = html.lastIndexOf("<", marker);
+    const name = /^<([a-zA-Z][a-zA-Z0-9-]*)/.exec(html.slice(start))?.[1] ?? "div";
+    const tag = new RegExp(`<\\/?${name}\\b`, "gi");
     tag.lastIndex = start;
     let depth = 0;
     let end = html.length;
     for (let m; (m = tag.exec(html)); ) {
-      depth += m[0] === "<div" ? 1 : -1;
+      depth += m[0][1] === "/" ? -1 : 1;
       if (depth === 0) {
         end = html.indexOf(">", m.index) + 1;
         break;

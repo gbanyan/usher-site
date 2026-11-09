@@ -54,6 +54,20 @@ describe("api mode", () => {
     expect(detail.related[0].featured_image_url).toBe("/images/b.jpg");
   });
 
+  it("drops related items that are not articles (legacy document type) so cards never see them", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse({
+          data: blog("a", []),
+          related: [blog("b", []), { ...blog("legacy-doc", []), content_type: "document" }],
+        })
+      )
+    );
+    const { getArticle } = await loadApi();
+    expect((await getArticle("a")).related.map((r) => r.slug)).toEqual(["b"]);
+  });
+
   it("returns the live story section for the English page", async () => {
     vi.stubGlobal(
       "fetch",

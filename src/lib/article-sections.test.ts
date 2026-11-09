@@ -100,6 +100,14 @@ describe("articlesInListing", () => {
     expect(articlesInListing("related_news", all).map((a) => a.slug)).toEqual(["press"]);
     expect(articlesInListing("guides", all)).toEqual([]);
   });
+
+  it("single-section listings keep the CMS order, so pinned articles stay on top", () => {
+    const stories = [
+      article("pinned-old", "blog", ["story"], "2020-01-01T00:00:00Z"),
+      article("new", "blog", ["story"], "2025-01-01T00:00:00Z"),
+    ];
+    expect(articlesInListing("story", stories).map((a) => a.slug)).toEqual(["pinned-old", "new"]);
+  });
 });
 
 describe("listingOf", () => {

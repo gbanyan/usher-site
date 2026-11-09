@@ -15,15 +15,12 @@ export class ApiError extends HttpStatusError {
   }
 }
 
-export function isNotFound(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 404;
-}
-
 /** CMS API base from the environment (NEXT_PUBLIC_API_URL kept for rollback). */
 export function getCmsApiUrl(env: Record<string, string | undefined> = process.env): string {
   return env.CMS_API_URL || env.NEXT_PUBLIC_API_URL || "http://localhost:8001/api/v1";
 }
 
+/** Requested page size; the CMS may cap it lower (production: 50). getAll follows meta.last_page. */
 export const CMS_PAGE_SIZE = 100;
 const FETCH_TIMEOUT_MS = 20_000;
 

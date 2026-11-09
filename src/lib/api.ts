@@ -7,7 +7,7 @@ import type {
   PublicDocumentDetailResponse,
   PublicDocumentSummary,
 } from "./types";
-import { articlesInSection, type ArticleContentType } from "./article-sections";
+import { ARTICLE_CONTENT_TYPES, articlesInSection, type ArticleContentType } from "./article-sections";
 import { contentSourceFromEnv, type ContentSource } from "./content-source";
 import type { CmsPageSlug } from "./snapshot-layout";
 import { normalizeArticleSummary } from "./transform";
@@ -40,12 +40,16 @@ export async function getChineseStoryFallbackArticles(): Promise<ArticleSummary[
   return articlesInSection("story", await getAllArticles({ type: "blog" }));
 }
 
+const isArticle = (item: { content_type: string }) =>
+  (ARTICLE_CONTENT_TYPES as readonly string[]).includes(item.content_type);
+
 export async function getArticle(slug: string): Promise<ArticleDetailResponse> {
   const res = await content().getArticle(slug);
   return {
     ...res,
     data: normalizeArticleSummary(res.data),
-    related: (res.related ?? []).map(normalizeArticleSummary),
+    // Related cards link by section; a legacy document-type item has none.
+    related: (res.related ?? []).filter(isArticle).map(normalizeArticleSummary),
   };
 }
 

@@ -162,7 +162,7 @@ const DOWNLOAD_BTN = "inline-flex items-center rounded-md border border-white/20
         page.children.length > 0 && (
           <nav class="mt-16 border-t border-gray-200 pt-10" data-pagefind-ignore>
             <h2 class="mb-6 text-xl font-semibold text-white">相關頁面</h2>
-            <ul class="grid gap-4 sm:grid-cols-2">
+            <ul class="grid gap-4 sm:grid-cols-2" data-cms-content>
               {page.children.map((child) => (
                 <li>
                   <a
