@@ -157,7 +157,7 @@ All five article detail routes (`/blog`, `/notice`, `/story`, `/guides`, `/relat
 - `src/lib/contact.ts` — Organization profile fallbacks and phone/donation helpers
 - `src/lib/markdown.ts` — Build-time markdown to sanitised HTML
 - `src/lib/nav.ts` — Navigation model and `toRoutePath()`
-- `src/lib/paginated-dom.ts` — Shared client-side pagination logic
+- `src/lib/paginated-dom.ts` — Shared client-side pagination logic; owns the `data-*` markup contract and default page size that PaginatedGrid, DocumentList and PaginationControls spread (DOM-tested with happy-dom)
 - `src/lib/page-head.ts`, `site.ts`, `sitemap.ts` — SEO helpers (page head metadata + JSON-LD, absolute URLs, sitemap)
 - `src/lib/parity.ts` — Logic behind `check:parity`
 - `src/layouts/BaseLayout.astro` — Root layout (Head, Header, Footer, skip link, JSON-LD)

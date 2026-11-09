@@ -2,12 +2,12 @@
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
 import { FACEBOOK_GROUP_URL, LINE_GROUP_INVITE_URL, formatPhoneForDisplay, getPhoneHref } from "../lib/contact";
-import { EN_COPY } from "../lib/i18n";
+import { EN_COPY, type SiteLocale } from "../lib/i18n";
 import type { OrganizationProfile } from "../lib/types";
 import type { IconName } from "../lib/icons";
 
 interface Props {
-  lang?: "zh-TW" | "en";
+  lang?: SiteLocale;
   profile: OrganizationProfile;
 }
 

@@ -66,6 +66,8 @@ export const DOCUMENTARY = {
 
 /* 合作夥伴 Logo：科懋、龍泰、慈濟大學均使用官方遠端 */
 export interface Partner {
+  /** Stable key; the English page (/en) looks up its approved English copy by it. */
+  id: string;
   name: string;
   description?: string;
   logo: string;
@@ -77,6 +79,7 @@ export interface Partner {
 
 export const PARTNERS: Partner[] = [
   {
+    id: "excelsior",
     name: "科懋聯誼活動中心",
     description: "感謝科懋公司贊助活動場地",
     logo: "https://www.excelsiorgroup.com.tw/img/Excelsior%20logo.svg",
@@ -84,6 +87,7 @@ export const PARTNERS: Partner[] = [
     website: "https://www.excelsiorgroup.com.tw",
   },
   {
+    id: "foresight",
     name: "龍泰視覺輔具中心",
     description: "感謝龍泰視覺輔具中心支持協會活動",
     logo: "https://static.wixstatic.com/media/ab6733_7bb2d85ea91a435b84820153d00394aa~mv2.jpg/v1/fill/w_192,h_192,lg_1,usm_0.66_1.00_0.01/ab6733_7bb2d85ea91a435b84820153d00394aa~mv2.jpg",
@@ -91,6 +95,7 @@ export const PARTNERS: Partner[] = [
     website: "https://www.shinemed.com.tw",
   },
   {
+    id: "tcu-imbhg",
     name: "慈濟大學分子生物暨人類遺傳學系",
     logo: "/images/partners/tcu-logo.png", // 本地圖檔（537×118，寬版）
     logoAlt: "慈濟大學 Logo",
@@ -98,6 +103,7 @@ export const PARTNERS: Partner[] = [
     logoSize: "h-16 w-52 sm:h-20 sm:w-64", // 裁切後 220×68，寬高比 3.2:1
   },
   {
+    id: "benevity",
     name: "Benevity",
     description: "企業慈善與志工平台，連結非營利組織與企業捐贈與志願服務",
     logo: "/images/partners/benevity-logo.svg",
@@ -106,6 +112,7 @@ export const PARTNERS: Partner[] = [
     logoSize: "h-12 w-40 sm:h-14 sm:w-48", // SVG 寬版 216×59
   },
   {
+    id: "geneyx",
     name: "Geneyx",
     description: "贊助協會每年 10 個家族的分析",
     logo: "/images/partners/geneyx-logo.png",
@@ -115,6 +122,7 @@ export const PARTNERS: Partner[] = [
     logoSize: "h-20 w-40 sm:h-24 sm:w-48",
   },
   {
+    id: "hsu-fengming-studio",
     name: "許豐明影像創意工作室",
     description: "感謝許豐明導演與工作室製作紀錄片《聽・見幸福的樂章》",
     logo: "/images/partners/hsu-fengming-studio-logo.svg",
@@ -123,6 +131,7 @@ export const PARTNERS: Partner[] = [
     logoSize: "h-10 w-44 sm:h-12 sm:w-52", // 文字較長，寬版
   },
   {
+    id: "tfrd",
     name: "財團法人罕見疾病基金會",
     description: "罕見疾病病友服務與倡議",
     logo: "https://www.tfrd.org.tw/tfrd/assets/images/Logo.png",
@@ -154,13 +163,4 @@ export const FEATURE_ICON_PATHS: Record<string, string[]> = {
     "M6 7.5h12M6 7.5l-2.25 4.5h4.5L6 7.5zM18 7.5l-2.25 4.5h4.5L18 7.5z",
     "M9.75 15.75a2.25 2.25 0 104.5 0",
   ],
-};
-
-/** Intrinsic pixel sizes of the local hero/section images (for width/height attributes). */
-export const IMAGE_SIZES: Record<string, { width: number; height: number }> = {
-  "/images/banner/hero-support.jpg": { width: 944, height: 1417 },
-  "/images/banner/hero-sign-language.jpg": { width: 1280, height: 960 },
-  "/images/banner/hero-founding.jpg": { width: 1280, height: 960 },
-  "/images/banner/banner_feature.jpg": { width: 800, height: 1280 },
-  "/images/banner/about-plight.jpg": { width: 1620, height: 1080 },
 };

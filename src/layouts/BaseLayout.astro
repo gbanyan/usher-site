@@ -7,11 +7,12 @@ import ScrollToTop from "../components/ScrollToTop.astro";
 import JsonLd from "../components/JsonLd.astro";
 import { getOrganizationProfile } from "../lib/api";
 import { getOrganizationSchema, type JsonLdObject, type PageMeta } from "../lib/page-head";
+import type { SiteLocale } from "../lib/i18n";
 import { toRoutePath } from "../lib/nav";
 
 interface Props {
   meta: PageMeta;
-  lang?: "zh-TW" | "en";
+  lang?: SiteLocale;
   jsonLd?: JsonLdObject | JsonLdObject[];
 }
 

@@ -2,7 +2,7 @@
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
 import { isNavHrefActive } from "../lib/nav";
-import { EN_COPY } from "../lib/i18n";
+import { EN_COPY, type SiteLocale } from "../lib/i18n";
 import type { IconName } from "../lib/icons";
 
 interface NavDropdownItem {
@@ -18,7 +18,7 @@ interface NavItem {
 }
 
 interface Props {
-  lang?: "zh-TW" | "en";
+  lang?: SiteLocale;
   /** Public route path from toRoutePath(), never the raw Astro.url pathname. */
   routePath: string;
 }

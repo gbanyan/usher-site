@@ -7,7 +7,7 @@ import { optimizeImage } from "../lib/images";
 import { getChineseStoryFallbackArticles, getOrganizationProfile } from "../lib/api";
 import { buildHomeMetadata } from "../lib/page-head";
 import { EN_COPY } from "../lib/i18n";
-import { IMAGE_SIZES } from "../data/homepage";
+import { DOCUMENTARY, PARTNERS as SHARED_PARTNERS } from "../data/homepage";
 
 const SLIDES = [
   {
@@ -25,64 +25,55 @@ const SLIDES = [
     ...EN_COPY.home.slides[2],
     button: { label: "Contact", link: "/en#contact" },
   },
-].map((slide) => ({ ...slide, ...IMAGE_SIZES[slide.image] }));
+];
 
-const PARTNERS = [
-  {
+// English partner names and descriptions (approved by the association president),
+// keyed by the shared partner id. Logos, websites and order come from PARTNERS in
+// homepage.ts; a partner without English copy here is left off this page.
+const PARTNER_COPY_EN: Record<string, { name: string; description: string }> = {
+  excelsior: {
     name: "Excelsior Activity Center",
     description: "Special thanks to Excelsior Biological Medicine Inc. for sponsoring our event venue.",
-    logo: "https://www.excelsiorgroup.com.tw/img/Excelsior%20logo.svg",
-    website: "https://www.excelsiorgroup.com.tw",
   },
-  {
+  foresight: {
     name: "Foresight Assistive Technology Inc.",
     description: "Special thanks to Foresight Assistive Technology Inc. for supporting our association's activities.",
-    logo: "https://static.wixstatic.com/media/ab6733_7bb2d85ea91a435b84820153d00394aa~mv2.jpg/v1/fill/w_192,h_192,lg_1,usm_0.66_1.00_0.01/ab6733_7bb2d85ea91a435b84820153d00394aa~mv2.jpg",
-    website: "https://www.shinemed.com.tw",
   },
-  {
+  "tcu-imbhg": {
     name: "Department of Molecular Biology and Human Genetics, Tzu Chi University",
     description: "",
-    logo: "/images/partners/tcu-logo.png",
-    website: "https://imbhg.tcu.edu.tw",
   },
-  {
+  benevity: {
     name: "Benevity",
     description:
       "Corporate philanthropy and volunteering platform connecting nonprofits with corporate giving and volunteer services.",
-    logo: "/images/partners/benevity-logo.svg",
-    website: "https://benevity.com/nonprofits",
   },
-  {
+  geneyx: {
     name: "Geneyx",
     description:
       "Geneyx is a genomic analysis platform that accelerates clinical diagnosis and biomedical research. Sponsoring genetic analysis for 10 families annually.",
-    logo: "/images/partners/geneyx-logo.png",
-    website: "https://geneyx.com/",
   },
-  {
+  "hsu-fengming-studio": {
     name: "Feng-Ming Hsu Creative Image Studio",
     description: "Special thanks to Director Feng-Ming Hsu and his studio for the production of the documentary.",
-    logo: "/images/partners/hsu-fengming-studio-logo.svg",
-    website: "https://www.facebook.com/plumpig.tw",
   },
-  {
+  tfrd: {
     name: "Taiwan Foundation for Rare Disorders (TFRD)",
     description: "Services and advocacy for rare disease patients.",
-    logo: "https://www.tfrd.org.tw/tfrd/assets/images/Logo.png",
-    website: "https://www.tfrd.org.tw/tfrd/home",
   },
-];
+};
+
+const PARTNERS = SHARED_PARTNERS.flatMap((partner) => {
+  const copy = PARTNER_COPY_EN[partner.id];
+  return copy ? [{ ...copy, logo: partner.logo, website: partner.website }] : [];
+});
 
 const FEATURE_SYMBOLS = ["✦", "◌", "◉", "＋"];
 
 // api mode: failures propagate so the build fails; snapshot fallback lives in api.ts.
 const [profile, stories] = await Promise.all([getOrganizationProfile(), getChineseStoryFallbackArticles()]);
 const fallbackStories = stories.slice(0, 3);
-const featureImage = IMAGE_SIZES["/images/banner/banner_feature.jpg"];
-const aboutImage = IMAGE_SIZES["/images/banner/about-plight.jpg"];
-const DOCUMENTARY_BG = "/images/backgrounds/Film-Background.jpg";
-const documentaryBg = (await optimizeImage(DOCUMENTARY_BG, { widths: [1920] }))?.src ?? DOCUMENTARY_BG;
+const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920] }))?.src ?? DOCUMENTARY.bgImage;
 ---
 
 <BaseLayout meta={buildHomeMetadata("en")} lang="en">
@@ -97,8 +88,6 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY_BG, { widths: [1920] }))?
               src="/images/banner/banner_feature.jpg"
               alt=""
               sizes="(max-width: 1024px) 0px, 33vw"
-              width={featureImage.width}
-              height={featureImage.height}
               loading="lazy"
               decoding="async"
               class="absolute inset-0 h-full w-full object-cover"
@@ -145,8 +134,6 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY_BG, { widths: [1920] }))?
             src="/images/banner/about-plight.jpg"
             alt="The challenges facing the deafblind community"
             sizes="(max-width: 768px) 100vw, 50vw"
-            width={aboutImage.width}
-            height={aboutImage.height}
             loading="lazy"
             decoding="async"
             class="absolute inset-0 h-full w-full object-cover"
@@ -204,7 +191,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY_BG, { widths: [1920] }))?
       <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-2 lg:px-8">
         <div class="order-first flex items-center justify-center md:order-last">
           <a
-            href="https://www.youtube.com/watch?v=2S5x08XzBwI"
+            href={DOCUMENTARY.videoLink}
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex h-24 w-24 items-center justify-center rounded-full border-2 border-accent bg-black/30 text-accent transition-colors hover:bg-accent hover:text-primary-dark"

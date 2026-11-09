@@ -3,6 +3,7 @@ import { FACEBOOK_GROUP_URL, FALLBACK_ORGANIZATION_PROFILE, LINE_GROUP_URL, ORGA
 import { absoluteUrl, getSiteUrl } from "./site";
 import { stripMarkdown } from "./utils";
 import type { Article, OrganizationProfile, PublicDocument } from "./types";
+import type { SiteLocale } from "./i18n";
 
 /**
  * The page head: <meta>/Open Graph tags (PageMeta, rendered by Head.astro) and
@@ -44,7 +45,7 @@ export interface PageMeta {
   /** og:locale / og:site_name are emitted only when set (production: /en only). */
   locale?: "zh_TW" | "en_US";
   siteName?: string;
-  alternates?: { "zh-TW": string; en: string };
+  alternates?: Record<SiteLocale, string>;
   /** Emits <meta name="robots" content="noindex"> (production does this on its 404 page). */
   noindex?: boolean;
 }
@@ -172,7 +173,7 @@ export function buildPageMetadata(
 /**
  * Metadata for the zh-TW home page (/) and the English home page (/en).
  */
-export function buildHomeMetadata(lang: "zh-TW" | "en"): PageMeta {
+export function buildHomeMetadata(lang: SiteLocale): PageMeta {
   const siteUrl = getSiteUrl();
 
   if (lang === "en") {

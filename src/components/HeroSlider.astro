@@ -1,11 +1,9 @@
 ---
-import { EN_COPY } from "../lib/i18n";
+import { EN_COPY, type SiteLocale } from "../lib/i18n";
 import ResponsiveImage from "./ResponsiveImage.astro";
 
 interface SliderItem {
   image: string;
-  width: number;
-  height: number;
   title: string;
   content: string;
   button?: { label: string; link: string };
@@ -13,7 +11,7 @@ interface SliderItem {
 
 interface Props {
   slides: SliderItem[];
-  locale?: "zh-TW" | "en";
+  locale?: SiteLocale;
 }
 
 const { slides, locale = "zh-TW" } = Astro.props;
@@ -76,8 +74,6 @@ const titleClass = "text-display text-white";
               src={slide.image}
               alt=""
               sizes="100vw"
-              width={slide.width}
-              height={slide.height}
               decoding="async"
               loading={index === 0 ? "eager" : "lazy"}
               fetchpriority={index === 0 ? "high" : undefined}

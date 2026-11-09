@@ -1,5 +1,37 @@
 import { getPaginationPages } from "./pagination";
 
+/**
+ * The markup contract between the server-rendered components
+ * (PaginatedGrid.astro, DocumentList.astro, PaginationControls.astro) and
+ * initPagination. The components spread these attribute objects onto their
+ * elements instead of spelling the data-* names out themselves.
+ */
+export const PAGINATION_ATTRS = {
+  /** On the root element passed to initPagination: items per page. */
+  pageSize: "data-page-size",
+  /** The <nav> shell; hidden until initPagination has something to page. */
+  nav: "data-pagination-nav",
+  /** The aria-live element that announces the visible range. */
+  status: "data-pagination-status",
+  /** The container initPagination fills with the step and page buttons. */
+  controls: "data-pagination-controls",
+} as const;
+
+/** Items per page when the root does not set its own page size. */
+export const DEFAULT_PAGE_SIZE = 12;
+
+/** Attributes for the root element; spread them onto it. */
+export function paginationRootAttrs(pageSize: number = DEFAULT_PAGE_SIZE) {
+  return { [PAGINATION_ATTRS.pageSize]: pageSize };
+}
+
+/** Marker attributes (rendered without a value) for the nav shell's parts. */
+export const paginationShellAttrs = {
+  nav: { [PAGINATION_ATTRS.nav]: "" },
+  status: { [PAGINATION_ATTRS.status]: "" },
+  controls: { [PAGINATION_ATTRS.controls]: "" },
+} as const;
+
 const BTN_BASE =
   "rounded-md border border-white/20 px-3 py-1.5 text-sm text-gray-200 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40";
 
@@ -11,13 +43,13 @@ const BTN_BASE =
  * JavaScript the nav stays hidden and every item is visible.
  */
 export function initPagination(root: HTMLElement, groups: HTMLElement[][]) {
-  const nav = root.querySelector<HTMLElement>("[data-pagination-nav]");
-  const status = nav?.querySelector<HTMLElement>("[data-pagination-status]");
-  const controls = nav?.querySelector<HTMLElement>("[data-pagination-controls]");
+  const nav = root.querySelector<HTMLElement>(`[${PAGINATION_ATTRS.nav}]`);
+  const status = nav?.querySelector<HTMLElement>(`[${PAGINATION_ATTRS.status}]`);
+  const controls = nav?.querySelector<HTMLElement>(`[${PAGINATION_ATTRS.controls}]`);
   if (!nav || !status || !controls) return;
 
   const total = Math.max(0, ...groups.map((group) => group.length));
-  const pageSize = Math.max(1, Number(root.dataset.pageSize) || 12);
+  const pageSize = Math.max(1, Number(root.getAttribute(PAGINATION_ATTRS.pageSize)) || DEFAULT_PAGE_SIZE);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   if (totalPages <= 1) return;
 

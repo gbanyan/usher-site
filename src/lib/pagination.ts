@@ -1,26 +1,5 @@
 export type PaginationPage = number | "ellipsis-start" | "ellipsis-end";
 
-export function paginateItems<T>(
-  items: T[],
-  requestedPage: number,
-  pageSize: number
-) {
-  const safePageSize = Math.max(1, pageSize);
-  const totalPages = Math.max(1, Math.ceil(items.length / safePageSize));
-  const currentPage = Math.min(
-    Math.max(1, Math.floor(requestedPage) || 1),
-    totalPages
-  );
-  const start = (currentPage - 1) * safePageSize;
-
-  return {
-    items: items.slice(start, start + safePageSize),
-    currentPage,
-    totalPages,
-    pageSize: safePageSize,
-  };
-}
-
 export function getPaginationPages(
   currentPage: number,
   totalPages: number
