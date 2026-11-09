@@ -11,11 +11,12 @@
  */
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
+import { ARTICLE_SECTION_CONFIG } from "../src/lib/article-sections.ts";
 
 const DIST = path.join(process.cwd(), "dist");
-const LINK_SECTIONS = ["blog", "notice", "story", "guides", "related-news", "document"];
-const REQUIRED_SECTIONS = ["blog", "notice", "story", "guides", "related-news", "document"];
-const DETAIL_HREF = new RegExp(`href="(/(?:${LINK_SECTIONS.join("|")})/[^"#?]+)`, "g");
+// Every article section plus public documents.
+const SECTIONS = [...Object.values(ARTICLE_SECTION_CONFIG).map((section) => section.path.slice(1)), "document"];
+const DETAIL_HREF = new RegExp(`href="(/(?:${SECTIONS.join("|")})/[^"#?]+)`, "g");
 
 async function exists(p) {
   try {
@@ -99,7 +100,7 @@ async function main() {
   }
 
   // (c) each section has detail pages
-  for (const section of REQUIRED_SECTIONS) {
+  for (const section of SECTIONS) {
     const dir = path.join(DIST, section);
     const count = (await exists(dir))
       ? (await readdir(dir)).filter((f) => f.endsWith(".html")).length

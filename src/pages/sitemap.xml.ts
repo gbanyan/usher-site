@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
     getAllPublicDocuments(),
   ]);
   const entries = buildSitemapEntries({
-    articles: { blog, notice, related_news },
+    articles: [...blog, ...notice, ...related_news],
     documents,
     siteUrl: getSiteUrl(),
   });

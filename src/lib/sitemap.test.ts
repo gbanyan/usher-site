@@ -4,9 +4,15 @@ import type { ArticleSummary, PublicDocumentSummary } from "./types";
 
 const SITE = "https://www.usher.org.tw";
 
-function article(slug: string, categories: string[] = [], published_at: string | null = "2024-05-01T00:00:00Z") {
+function article(
+  slug: string,
+  content_type: "blog" | "notice" | "related_news",
+  categories: string[] = [],
+  published_at: string | null = "2024-05-01T00:00:00Z"
+) {
   return {
     slug,
+    content_type,
     published_at,
     categories: categories.map((c) => ({ slug: c })),
   } as unknown as ArticleSummary;
@@ -14,11 +20,14 @@ function article(slug: string, categories: string[] = [], published_at: string |
 
 const fixture = {
   siteUrl: SITE,
-  articles: {
-    blog: [article("plain"), article("a-story", ["story"]), article("a-guide", ["guides"])],
-    notice: [article("n1")],
-    related_news: [article("r1", [], null)],
-  },
+  articles: [
+    article("plain", "blog"),
+    article("a-story", "blog", ["story"]),
+    article("a-guide", "blog", ["guides"]),
+    article("both", "blog", ["story", "guides"]),
+    article("n1", "notice"),
+    article("r1", "related_news", [], null),
+  ],
   documents: [
     {
       slug: "doc-1",
@@ -47,6 +56,11 @@ describe("buildSitemapEntries", () => {
     expect(urls).not.toContain(`${SITE}/blog/a-guide`);
     expect(urls).toContain(`${SITE}/notice/n1`);
     expect(urls).toContain(`${SITE}/related-news/r1`);
+  });
+
+  it("lists an article with both curated categories once, at its canonical URL", () => {
+    expect(urls).toContain(`${SITE}/guides/both`);
+    expect(urls).not.toContain(`${SITE}/story/both`);
   });
 
   it("uses getDocumentUpdatedAt for document lastModified", () => {

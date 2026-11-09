@@ -245,16 +245,23 @@ describe("public documents legacy fallback (api mode)", () => {
 });
 
 describe("getChineseStoryFallbackArticles", () => {
-  it("fetches live blog story articles in api mode", async () => {
+  it("returns the live story section in api mode", async () => {
+    const blog = (slug: string, categories: string[]) => ({
+      slug,
+      content_type: "blog",
+      categories: categories.map((c) => ({ id: 1, name: c, slug: c, description: null })),
+    });
     const fetchMock = vi.fn(async () =>
-      jsonResponse({ data: [], meta: { current_page: 1, last_page: 1, per_page: 100, total: 0 } })
+      jsonResponse({
+        data: [blog("plain", []), blog("s", ["story"]), blog("both", ["story", "guides"])],
+        meta: { current_page: 1, last_page: 1, per_page: 100, total: 3 },
+      })
     );
     vi.stubGlobal("fetch", fetchMock);
     const { getChineseStoryFallbackArticles } = await loadApi();
-    await expect(getChineseStoryFallbackArticles()).resolves.toEqual([]);
-    const url = String((fetchMock.mock.calls[0] as unknown[])[0]);
-    expect(url).toContain("type=blog");
-    expect(url).toContain("category=story");
+    const stories = await getChineseStoryFallbackArticles();
+    expect(stories.map((a) => a.slug)).toEqual(["s"]);
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain("type=blog");
   });
 
   it("rethrows on failure in api mode", async () => {

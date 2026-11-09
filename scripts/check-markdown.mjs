@@ -2,10 +2,12 @@
 /**
  * Check Markdown content in content-snapshots for formatting errors.
  * Detects: ** ** (empty bold), unclosed ** or *, odd asterisk counts, etc.
+ * Also warns about blog articles carrying both curated categories.
  */
 
 import { readdir, readFile } from "fs/promises";
 import { join } from "path";
+import { hasCuratedConflict } from "../src/lib/article-sections.ts";
 
 const SNAPSHOTS_DIR = join(process.cwd(), "content-snapshots");
 
@@ -177,6 +179,12 @@ async function main() {
   }
 
   await walk(SNAPSHOTS_DIR);
+
+  // Blog articles in both curated categories are published under /guides only.
+  const blogList = JSON.parse(await readFile(join(SNAPSHOTS_DIR, "articles", "list-blog.json"), "utf-8"));
+  for (const article of blogList.data.filter(hasCuratedConflict)) {
+    console.log(`⚠ 文章「${article.title}」(${article.slug}) 同時屬於 story 與 guides 分類，只會發佈在 /guides。\n`);
+  }
 
   // Report
   console.log("=== Markdown 格式檢查報告 ===\n");

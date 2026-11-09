@@ -138,16 +138,18 @@ Same public URLs as the former Next.js site. All pages are static.
 | `/_pagefind/*` | Search index (generated after build) |
 | `/blog`, `/notice`, `/message`, `/research`, `/logo_represent` | Redirects defined in `public/_redirects` (no Astro page) |
 
+All five article detail routes (`/blog`, `/notice`, `/story`, `/guides`, `/related-news` + `/[slug]`) are one file, `src/pages/[section]/[slug].astro`. Each article is built once, at its canonical URL. `src/pages/document/[slug].astro` is separate and takes precedence.
+
 ## Key Files
 
 - `astro.config.mjs` — static output, `build.format: "file"`, `trailingSlash: "never"`, Tailwind vite plugin
 - `wrangler.jsonc` — Cloudflare Workers Static Assets config (directory, html_handling, 404 page); `public/_redirects` — permanent redirects
 - `src/lib/api.ts` — API client, all data-fetching functions (errors propagate: all-or-nothing builds)
-- `src/lib/types.ts` — TypeScript interfaces for API data, `CONTENT_TYPE_PATHS`
-- `src/lib/article-paths.ts` — shared `getStaticPaths` helper for article detail routes
+- `src/lib/types.ts` — TypeScript interfaces for API data
+- `src/lib/article-paths.ts` — `getStaticPaths` for `src/pages/[section]/[slug].astro` (fetches, then asks the section catalogue)
 - `src/lib/transform.ts` — Legacy article ↔ public document mapping
 - `src/lib/governance.ts` — Governance document lookup for about/contact pages
-- `src/lib/article-sections.ts` — Per-section config (titles, paths, categories)
+- `src/lib/article-sections.ts` — Section catalogue: section/listing config, `sectionOf`, `canonicalPath`, `articlesInSection`, `articlesInListing`, `relatedArticles`. Pure; the only place that knows the story/guides curation rule
 - `src/lib/contact.ts` — Organization profile fallbacks and phone/donation helpers
 - `src/lib/markdown.ts` — Build-time markdown to sanitised HTML
 - `src/lib/nav.ts` — Navigation model and `toRoutePath()`
@@ -185,17 +187,20 @@ Defined in `src/styles/global.css` via `@theme inline`:
 
 ## Content Sections
 
-Four article types come directly from the CMS; `/story` and `/guides` are blog
-articles curated by CMS category. All per-section strings live in
-`src/lib/article-sections.ts` (`ARTICLE_SECTION_CONFIG`); the CMS type→path
-mapping is `CONTENT_TYPE_PATHS` in `src/lib/types.ts`.
+Terms (section, listing, curated category, canonical URL) are defined in
+`GLOSSARY.md`. Three CMS article types (blog, notice, related_news) feed five
+sections; `/story` and `/guides` are blog articles curated by CMS category, and
+an article carrying both categories belongs to guides. Every section rule and
+string lives in `src/lib/article-sections.ts`: never test categories or build
+article URLs anywhere else (use `sectionOf` / `canonicalPath`). The homepage
+最新消息 block is the newest three entries of the `news` listing.
 
-| Section | Path | Source | Chinese Label |
+| Section or listing | Path | Source | Chinese Label |
 |---|---|---|---|
-| `news` | `/news` | notice + blog (excl. story/guides) | 活動與公告 |
+| `news` (listing only) | `/news` | notice + blog (excl. story/guides) | 活動與公告 |
 | `blog` | `/blog` | CMS type `blog` | 部落格 (detail pages only) |
 | `notice` | `/notice` | CMS type `notice` | 事務公告 (detail pages only) |
-| `document` | `/document` | CMS type `document` | 協會文件 |
+| `document` (not an article section) | `/document` | CMS public documents | 協會文件 |
 | `related_news` | `/related-news` | CMS type `related_news` | 相關報導 |
 | `story` | `/story` | blog + category `story` | 病友故事 |
 | `guides` | `/guides` | blog + category `guides` | 建議與指引 |

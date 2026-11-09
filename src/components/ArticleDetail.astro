@@ -5,7 +5,7 @@ import Markdown from "./Markdown.astro";
 import ArticleCard from "./ArticleCard.astro";
 import ArticleAttachments from "./ArticleAttachments.astro";
 import ResponsiveImage from "./ResponsiveImage.astro";
-import { ARTICLE_SECTION_CONFIG, getListingLink, type ArticleSectionType } from "../lib/article-sections";
+import { ARTICLE_SECTION_CONFIG, listingOf, relatedArticles as relatedInSection, type ArticleSectionType } from "../lib/article-sections";
 import type { Article, ArticleSummary } from "../lib/types";
 
 interface Props {
@@ -17,13 +17,10 @@ interface Props {
 
 const { type, slug, article, related } = Astro.props;
 const config = ARTICLE_SECTION_CONFIG[type];
-const listing = getListingLink(config);
+const listing = listingOf(type);
 
-// story/guides only link to articles in the same category; other sections keep
-// the API-provided related set (ArticleCard resolves each link itself).
-const relatedArticles = config.categorySlug
-  ? related.filter((item) => (item.categories ?? []).some((category) => category.slug === config.categorySlug))
-  : related;
+// Each related card links to its own canonical URL.
+const relatedArticles = relatedInSection(type, related);
 ---
 
 <div data-pagefind-body>
@@ -100,7 +97,7 @@ const relatedArticles = config.categorySlug
           </h2>
           <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {relatedArticles.map((relatedArticle) => (
-              <ArticleCard article={relatedArticle} basePath={config.categorySlug ? config.path : undefined} />
+              <ArticleCard article={relatedArticle} />
             ))}
           </div>
         </section>

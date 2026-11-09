@@ -1,26 +1,26 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ArticleDetail from "../../components/ArticleDetail.astro";
-import { getArticlePaths } from "../../lib/article-paths";
+import { getArticleDetailPaths } from "../../lib/article-paths";
 import { buildArticleMetadata } from "../../lib/metadata";
 import { getArticleSchema } from "../../lib/jsonld";
-import { ARTICLE_SECTION_CONFIG } from "../../lib/article-sections";
+import { ARTICLE_SECTION_CONFIG, type ArticleSectionType } from "../../lib/article-sections";
 import { toRoutePath } from "../../lib/nav";
 import type { Article, ArticleSummary } from "../../lib/types";
 
-const config = ARTICLE_SECTION_CONFIG.notice;
-
-export async function getStaticPaths() {
-  return getArticlePaths({ type: "notice" });
-}
+// Article detail pages for every section (/blog, /notice, /related-news,
+// /story, /guides). Each article is built once, at its canonical URL.
+export const getStaticPaths = getArticleDetailPaths;
 
 interface Props {
+  section: ArticleSectionType;
   article: Article;
   related: ArticleSummary[];
 }
 
-const { article, related } = Astro.props;
+const { section, article, related } = Astro.props;
 const { slug } = Astro.params;
+const config = ARTICLE_SECTION_CONFIG[section];
 const pathname = toRoutePath(Astro.url.pathname);
 ---
 
@@ -28,5 +28,5 @@ const pathname = toRoutePath(Astro.url.pathname);
   meta={buildArticleMetadata(article, pathname, config.fallbackDescription)}
   jsonLd={getArticleSchema(article, pathname, config.fallbackDescription)}
 >
-  <ArticleDetail type="notice" slug={slug!} article={article} related={related} />
+  <ArticleDetail type={section} slug={slug!} article={article} related={related} />
 </BaseLayout>

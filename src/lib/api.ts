@@ -10,6 +10,7 @@ import type {
   PublicDocumentSummary,
   PublicDocumentDetailResponse,
 } from "./types";
+import { articlesInSection } from "./article-sections";
 import { FALLBACK_ORGANIZATION_PROFILE } from "./contact";
 import {
   mapLegacyArticleSummaryToPublicDocument,
@@ -271,7 +272,7 @@ export async function getAllArticles(params?: {
 export async function getChineseStoryFallbackArticles(): Promise<ArticleSummary[]> {
   if (!isSnapshotMode()) {
     // api mode: live data, errors propagate so the build fails all-or-nothing.
-    return getAllArticles({ type: "blog", category: "story" });
+    return articlesInSection("story", await getAllArticles({ type: "blog" }));
   }
 
   try {
@@ -279,12 +280,7 @@ export async function getChineseStoryFallbackArticles(): Promise<ArticleSummary[
       path.join("articles", "list-blog.json")
     );
 
-    return normalizePaginatedArticles({
-      ...snapshot,
-      data: snapshot.data.filter((article) =>
-        (article.categories ?? []).some((category) => category.slug === "story")
-      ),
-    }).data;
+    return articlesInSection("story", normalizePaginatedArticles(snapshot).data);
   } catch {
     return [];
   }

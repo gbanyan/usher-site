@@ -5,16 +5,15 @@ import PaginationControls from "./PaginationControls.astro";
 
 interface Props {
   articles: ArticleSummary[];
-  basePath?: string;
 }
 
 const PAGE_SIZE = 12;
-const { articles, basePath } = Astro.props;
+const { articles } = Astro.props;
 ---
 
 <div data-paginated data-page-size={PAGE_SIZE}>
   <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3" data-paginated-items>
-    {articles.map((article) => <ArticleCard article={article} basePath={basePath} />)}
+    {articles.map((article) => <ArticleCard article={article} />)}
   </div>
 
   <PaginationControls label="文章列表分頁" />

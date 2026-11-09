@@ -4,9 +4,9 @@ import HeroSlider from "../components/HeroSlider.astro";
 import ArticleCard from "../components/ArticleCard.astro";
 import ResponsiveImage from "../components/ResponsiveImage.astro";
 import { optimizeImage } from "../lib/images";
-import { getHomepage } from "../lib/api";
+import { getAllArticles, getHomepage } from "../lib/api";
+import { articlesInListing } from "../lib/article-sections";
 import { buildHomeMetadata } from "../lib/metadata";
-import type { ArticleSummary } from "../lib/types";
 import {
   ABOUT_SECTION,
   DOCUMENTARY,
@@ -19,23 +19,15 @@ import {
 
 const ARTICLE_LIMIT = 3;
 
-// 最新消息：合併事務公告 + 部落格，依發佈日期排序，最多 3 篇
-function mergeAndSortLatestNews(data: {
-  latest_blog: ArticleSummary[];
-  latest_notice: ArticleSummary[];
-}): ArticleSummary[] {
-  const merged = [...data.latest_blog, ...data.latest_notice];
-  return merged
-    .sort((a, b) => {
-      const dateA = a.published_at ? new Date(a.published_at).getTime() : 0;
-      const dateB = b.published_at ? new Date(b.published_at).getTime() : 0;
-      return dateB - dateA;
-    })
-    .slice(0, ARTICLE_LIMIT);
-}
 
 // api mode: failures propagate so the build fails; snapshot fallback lives in api.ts.
-const data = await getHomepage();
+const [data, blog, notice] = await Promise.all([
+  getHomepage(),
+  getAllArticles({ type: "blog" }),
+  getAllArticles({ type: "notice" }),
+]);
+// 最新消息 is the newest entries of 活動與公告 (/news), not the raw CMS latest lists.
+const latestNews = articlesInListing("news", [...blog, ...notice]).slice(0, ARTICLE_LIMIT);
 
 const slides = SLIDER_ITEMS.map((slide) => ({ ...slide, ...IMAGE_SIZES[slide.image] }));
 const lists = [
@@ -51,7 +43,7 @@ const lists = [
     id: "article-list-最新消息",
     title: "最新消息",
     href: "/news",
-    articles: mergeAndSortLatestNews(data),
+    articles: latestNews,
     showType: true,
     bg: "bg-primary-dark",
   },

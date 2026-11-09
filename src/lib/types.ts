@@ -181,10 +181,3 @@ export const CONTENT_TYPE_LABELS: Record<ContentType, string> = {
   document: "協會文件",
   related_news: "相關報導",
 };
-
-export const CONTENT_TYPE_PATHS: Record<ContentType, string> = {
-  blog: "/blog",
-  notice: "/notice",
-  document: "/document",
-  related_news: "/related-news",
-};

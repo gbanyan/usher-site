@@ -4,16 +4,16 @@ import PageHeader from "../components/PageHeader.astro";
 import ArticleListing from "../components/ArticleListing.astro";
 import { getAllArticles } from "../lib/api";
 import { buildPageMetadata } from "../lib/metadata";
-import { ARTICLE_SECTION_CONFIG } from "../lib/article-sections";
+import { ARTICLE_LISTINGS, articlesInListing } from "../lib/article-sections";
 
-const config = ARTICLE_SECTION_CONFIG.story;
-const articles = await getAllArticles({ type: "blog", category: config.categorySlug });
+const listing = ARTICLE_LISTINGS.story;
+const articles = articlesInListing("story", await getAllArticles({ type: "blog" }));
 ---
 
-<BaseLayout meta={buildPageMetadata(config.label, config.fallbackDescription, config.path)}>
-  <PageHeader title={config.label} description={config.fallbackDescription} items={[{ label: config.label }]} />
+<BaseLayout meta={buildPageMetadata(listing.label, listing.description, listing.path)}>
+  <PageHeader title={listing.label} description={listing.description} items={[{ label: listing.label }]} />
 
   <section class="mx-auto max-w-7xl px-6 py-12 lg:px-8">
-    <ArticleListing articles={articles} emptyText="目前沒有故事文章" basePath={config.path} />
+    <ArticleListing articles={articles} emptyText={listing.emptyText} />
   </section>
 </BaseLayout>

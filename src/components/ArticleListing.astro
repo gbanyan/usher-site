@@ -5,10 +5,9 @@ import PaginatedGrid from "./PaginatedGrid.astro";
 interface Props {
   articles: ArticleSummary[];
   emptyText: string;
-  basePath?: string;
 }
 
-const { articles, emptyText, basePath } = Astro.props;
+const { articles, emptyText } = Astro.props;
 ---
 
 {
@@ -23,6 +22,6 @@ const { articles, emptyText, basePath } = Astro.props;
       </div>
     </div>
   ) : (
-    <PaginatedGrid articles={articles} basePath={basePath} />
+    <PaginatedGrid articles={articles} />
   )
 }

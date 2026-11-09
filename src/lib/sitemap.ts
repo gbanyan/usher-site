@@ -1,5 +1,6 @@
 import type { ArticleSummary, PublicDocumentSummary } from "./types";
 import { getDocumentUpdatedAt } from "./transform";
+import { ARTICLE_SECTION_CONFIG, articlesInSection, canonicalPath, type ArticleSectionType } from "./article-sections";
 
 export interface SitemapEntry {
   url: string;
@@ -31,10 +32,9 @@ const STATIC_ROUTES: StaticRoute[] = [
   { path: "/logo-represent", priority: 0.7, changeFrequency: "yearly" },
 ];
 
-const CURATED = ["guides", "story"];
-
 export interface SitemapInput {
-  articles: Record<"blog" | "notice" | "related_news", ArticleSummary[]>;
+  /** Every article (blog, notice, related news); each is listed at its canonical URL. */
+  articles: ArticleSummary[];
   documents: PublicDocumentSummary[];
   siteUrl: string;
   /** Fallback lastmod for entries without a date; defaults to build time. */
@@ -62,25 +62,16 @@ export function buildSitemapEntries(input: SitemapInput): SitemapEntry[] {
         : {}),
   }));
 
-  const addArticle = (prefix: string, a: ArticleSummary) =>
-    entries.push({
-      url: `${siteUrl}${prefix}/${a.slug}`,
-      lastModified: toIso(a.published_at, now),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    });
-
-  const hasCategory = (a: ArticleSummary, slug: string) =>
-    a.categories?.some((c) => c.slug === slug) ?? false;
-
-  for (const a of articles.blog) {
-    if (CURATED.some((slug) => hasCategory(a, slug))) continue;
-    addArticle("/blog", a);
+  for (const section of Object.keys(ARTICLE_SECTION_CONFIG) as ArticleSectionType[]) {
+    for (const a of articlesInSection(section, articles)) {
+      entries.push({
+        url: `${siteUrl}${canonicalPath(a)}`,
+        lastModified: toIso(a.published_at, now),
+        changeFrequency: "monthly",
+        priority: 0.6,
+      });
+    }
   }
-  for (const a of articles.notice) addArticle("/notice", a);
-  for (const a of articles.related_news) addArticle("/related-news", a);
-  for (const a of articles.blog) if (hasCategory(a, "guides")) addArticle("/guides", a);
-  for (const a of articles.blog) if (hasCategory(a, "story")) addArticle("/story", a);
 
   for (const d of documents) {
     entries.push({
