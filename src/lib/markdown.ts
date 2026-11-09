@@ -13,6 +13,7 @@ import {
   getYouTubeEmbedUrl,
   getYouTubeVideoId,
 } from "./utils";
+import { normalizeMultilineLinks } from "./markdown-normalize";
 
 const DEMOTED: Record<string, string> = {
   h1: "h2",
@@ -194,13 +195,6 @@ function rehypeResponsiveImages() {
       })
     );
   };
-}
-
-function normalizeMultilineLinks(markdown: string): string {
-  return markdown.replace(
-    /\[([^\]]+)\]\(\s*(https?:\/\/[^\s)]+)\s*\)/g,
-    "[$1]($2)"
-  );
 }
 
 const processor = unified()

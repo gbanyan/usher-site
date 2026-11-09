@@ -8,6 +8,7 @@
 import { readdir, readFile } from "fs/promises";
 import { join } from "path";
 import { hasCuratedConflict } from "../src/lib/article-sections.ts";
+import { normalizeMultilineLinks } from "../src/lib/markdown-normalize.ts";
 
 const SNAPSHOTS_DIR = join(process.cwd(), "content-snapshots");
 
@@ -54,13 +55,9 @@ function extractContent(obj, filePath) {
 }
 
 function checkMarkdown(content) {
-  // CMS exports occasionally wrap a valid external link over multiple lines.
-  // Normalize that representation before checking the remaining syntax so the
-  // guard reports genuinely broken links instead of formatting-only wraps.
-  content = content.replace(
-    /\[([^\]]+)\]\(\s*(https?:\/\/[^\s)]+)\s*\)/g,
-    "[$1]($2)"
-  );
+  // Same normalisation as the renderer, so the guard reports genuinely broken
+  // links instead of formatting-only wraps.
+  content = normalizeMultilineLinks(content);
   const issues = [];
 
   // 1. ** ** or **  ** - empty bold on SAME LINE (space/tab between, not newline)

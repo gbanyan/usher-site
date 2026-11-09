@@ -4,7 +4,11 @@
  * does not compare against content-snapshots). Exits 1 with a list on failure:
  *   a) every <loc> in dist/sitemap.xml has a matching dist file (skipped while
  *      the sitemap does not exist yet);
- *   b) every internal href to a detail route resolves to dist/<route>.html;
+ *   b) every internal href the templates emit (pages, nav, search shortcuts,
+ *      404 suggestions, assets) resolves to a dist file or a _redirects rule.
+ *      Broken links inside CMS-authored content (Markdown.astro marks it with
+ *      data-cms-content) are printed as warnings for editors: a content
+ *      mistake must not block publishing everything else;
  *   c) each article section (including public documents) has at least one
  *      detail page;
  *   d) /about links to at least one /document/<slug> page.
@@ -16,7 +20,8 @@ import { ARTICLE_SECTION_CONFIG } from "../src/lib/article-sections.ts";
 const DIST = path.join(process.cwd(), "dist");
 // Every article section plus public documents.
 const SECTIONS = [...Object.values(ARTICLE_SECTION_CONFIG).map((section) => section.path.slice(1)), "document"];
-const DETAIL_HREF = new RegExp(`href="(/(?:${SECTIONS.join("|")})/[^"#?]+)`, "g");
+// Root-relative hrefs (not protocol-relative //host), without query or hash.
+const INTERNAL_HREF = /href="(\/(?!\/)[^"#?]*)/g;
 
 async function exists(p) {
   try {
@@ -52,7 +57,57 @@ function routeToFile(route) {
 
 async function resolves(route) {
   const decoded = safeDecode(route);
-  return (await exists(routeToFile(decoded))) || (await exists(path.join(DIST, decoded, "index.html")));
+  return (
+    (await exists(routeToFile(decoded))) ||
+    (await exists(path.join(DIST, decoded, "index.html"))) ||
+    (await existsAsFile(path.join(DIST, decoded)))
+  );
+}
+
+async function existsAsFile(p) {
+  try {
+    return (await stat(p)).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/** Split a page into template HTML and the CMS-authored regions inside it. */
+function splitCmsContent(html) {
+  const cms = [];
+  let template = "";
+  let cursor = 0;
+  for (;;) {
+    const marker = html.indexOf("data-cms-content", cursor);
+    if (marker === -1) break;
+    const start = html.lastIndexOf("<div", marker);
+    const tag = /<\/?div\b/g;
+    tag.lastIndex = start;
+    let depth = 0;
+    let end = html.length;
+    for (let m; (m = tag.exec(html)); ) {
+      depth += m[0] === "<div" ? 1 : -1;
+      if (depth === 0) {
+        end = html.indexOf(">", m.index) + 1;
+        break;
+      }
+    }
+    template += html.slice(cursor, start);
+    cms.push(html.slice(start, end));
+    cursor = end;
+  }
+  return { template: template + html.slice(cursor), cms };
+}
+
+async function redirectSources() {
+  const rules = await readFile(path.join(DIST, "_redirects"), "utf8").catch(() => "");
+  return new Set(
+    rules
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("#"))
+      .map((line) => line.split(/\s+/)[0])
+  );
 }
 
 async function main() {
@@ -80,23 +135,34 @@ async function main() {
     console.log("check-build-coverage: dist/sitemap.xml absent, skipping sitemap check.");
   }
 
-  // (b) internal detail hrefs
+  // (b) internal hrefs
+  const redirects = await redirectSources();
   const htmlFiles = (await walk(DIST)).filter(
     (f) => f.endsWith(".html") && !f.includes(`${path.sep}_pagefind${path.sep}`)
   );
   const missing = new Map();
+  const missingInContent = new Map();
+  const record = (map, href, file) => {
+    const pages = map.get(href) ?? new Set();
+    pages.add(path.relative(DIST, file));
+    map.set(href, pages);
+  };
   for (const file of htmlFiles) {
-    const html = await readFile(file, "utf8");
-    for (const [, href] of html.matchAll(DETAIL_HREF)) {
-      if (!(await resolves(href))) {
-        const pages = missing.get(href) ?? new Set();
-        pages.add(path.relative(DIST, file));
-        missing.set(href, pages);
-      }
+    const { template, cms } = splitCmsContent(await readFile(file, "utf8"));
+    for (const [, href] of template.matchAll(INTERNAL_HREF)) {
+      if (!redirects.has(href) && !(await resolves(href))) record(missing, href, file);
+    }
+    for (const [, href] of cms.join("\n").matchAll(INTERNAL_HREF)) {
+      if (!redirects.has(href) && !(await resolves(href))) record(missingInContent, href, file);
     }
   }
   for (const [href, pages] of missing) {
     failures.push(`broken link ${href} (from ${[...pages].slice(0, 3).join(", ")})`);
+  }
+  for (const [href, pages] of missingInContent) {
+    console.warn(
+      `check-build-coverage: WARNING broken link in CMS content ${safeDecode(href)} (from ${[...pages].slice(0, 3).join(", ")}); fix it in the CMS.`
+    );
   }
 
   // (c) each section has detail pages

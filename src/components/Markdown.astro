@@ -14,6 +14,7 @@ const html = await renderMarkdown(content, { optimizeImage });
 {
   html && (
     <div
+      data-cms-content
       class={`prose prose-invert prose-dark prose-lg max-w-none prose-headings:text-white prose-a:text-accent hover:prose-a:text-accent-light prose-img:rounded-lg ${className}`}
       set:html={html}
     />
