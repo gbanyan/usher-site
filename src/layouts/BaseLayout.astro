@@ -8,11 +8,12 @@ import JsonLd from "../components/JsonLd.astro";
 import { getOrganizationProfile } from "../lib/api";
 import { getOrganizationSchema } from "../lib/jsonld";
 import type { PageMeta } from "../lib/metadata";
+import type { SiteLocale } from "../lib/i18n";
 import { toRoutePath } from "../lib/nav";
 
 interface Props {
   meta: PageMeta;
-  lang?: "zh-TW" | "en";
+  lang?: SiteLocale;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 

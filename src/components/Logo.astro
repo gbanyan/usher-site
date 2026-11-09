@@ -1,5 +1,6 @@
 ---
 import ResponsiveImage from "./ResponsiveImage.astro";
+import type { SiteLocale } from "../lib/i18n";
 
 const ORG_NAME = "台灣尤塞氏症暨視聽弱協會";
 const ORG_NAME_EN = "Taiwan Usher Syndrome and Audiovisual Impairment Association";
@@ -9,7 +10,7 @@ interface Props {
   variant?: "header" | "footer";
   href?: string;
   class?: string;
-  locale?: "zh-TW" | "en";
+  locale?: SiteLocale;
 }
 
 const { variant = "header", href = "/", class: className = "", locale = "zh-TW" } = Astro.props;

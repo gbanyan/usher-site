@@ -12,7 +12,6 @@ import {
   DOCUMENTARY,
   FEATURE_ICON_PATHS,
   FEATURE_ITEMS,
-  IMAGE_SIZES,
   PARTNERS,
   SLIDER_ITEMS,
 } from "../data/homepage";
@@ -29,7 +28,6 @@ const [data, blog, notice] = await Promise.all([
 // 最新消息 is the newest entries of 活動與公告 (/news), not the raw CMS latest lists.
 const latestNews = articlesInListing("news", [...blog, ...notice]).slice(0, ARTICLE_LIMIT);
 
-const slides = SLIDER_ITEMS.map((slide) => ({ ...slide, ...IMAGE_SIZES[slide.image] }));
 const lists = [
   {
     id: "article-list-相關報導",
@@ -48,15 +46,13 @@ const lists = [
     bg: "bg-primary-dark",
   },
 ];
-const featureImage = IMAGE_SIZES["/images/banner/banner_feature.jpg"];
-const aboutImage = IMAGE_SIZES[ABOUT_SECTION.image];
 // CSS background: a single WebP variant (the original JPEG stays in public/).
 const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920] }))?.src ?? DOCUMENTARY.bgImage;
 ---
 
 <BaseLayout meta={buildHomeMetadata("zh-TW")}>
   <div class="flex flex-col">
-    <HeroSlider slides={slides} />
+    <HeroSlider slides={SLIDER_ITEMS} />
 
     <section class="relative z-10 w-full bg-gray-100" aria-labelledby="feature-heading">
       <div class="w-full">
@@ -67,8 +63,6 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
                 src="/images/banner/banner_feature.jpg"
                 alt="台灣尤塞氏症暨視聽弱協會"
                 sizes="(max-width: 1024px) 0px, 33vw"
-                width={featureImage.width}
-                height={featureImage.height}
                 loading="lazy"
                 decoding="async"
                 class="absolute inset-0 h-full w-full object-cover"
@@ -114,8 +108,6 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
             src={ABOUT_SECTION.image}
             alt="視聽雙弱族群的困境"
             sizes="(max-width: 768px) 100vw, 50vw"
-            width={aboutImage.width}
-            height={aboutImage.height}
             loading="lazy"
             decoding="async"
             class="absolute inset-0 h-full w-full object-cover"
