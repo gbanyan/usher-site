@@ -1,6 +1,7 @@
 ---
 import { safeUrl } from "../lib/url";
 import PaginationControls from "./PaginationControls.astro";
+import { paginationRootAttrs } from "../lib/paginated-dom";
 import { formatDate } from "../lib/utils";
 import { getDocumentUpdatedAt } from "../lib/transform";
 import type { PublicDocumentSummary } from "../lib/types";
@@ -13,7 +14,7 @@ const PAGE_SIZE = 10;
 const { documents } = Astro.props;
 ---
 
-<div data-doc-list data-page-size={PAGE_SIZE}>
+<div data-doc-list {...paginationRootAttrs(PAGE_SIZE)}>
   <div class="hidden overflow-hidden rounded-xl border border-white/15 bg-primary-dark/70 shadow-sm shadow-black/20 md:block">
     <table class="min-w-full divide-y divide-white/10">
       <caption class="sr-only">協會文件公開資源列表</caption>
