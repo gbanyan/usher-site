@@ -48,7 +48,7 @@ search only exists after a build, so test search with `build` + `preview`.
 | `npm run dev` | Astro dev server with hot reload. Requires the CMS. |
 | `npm run build` | `astro build`, then the Pagefind index (`dist/_pagefind`), then `check:build-coverage`. |
 | `npm run preview` | Serves the pre-built `dist/`. No CMS needed. |
-| `npm run check:build-coverage` | Sitemap entries, internal detail links and per-section pages all resolve in `dist/`. Runs inside `build`. |
+| `npm run check:build-coverage` | Sitemap entries, every internal link the templates emit, and per-section pages all resolve in `dist/` (or a `_redirects` rule). Broken links inside CMS content only warn. Runs inside `build`. |
 | `npm run check:parity <oldBase> <newBase>` | Compares status, redirects and page facts of two deployments, using `scripts/parity-allow.json`. Set `VERCEL_AUTOMATION_BYPASS_SECRET` only for protected Vercel previews. Trailing-slash (308 to 307) and `.html` (404 to 307) status differences are the only approved ones and are reported as allowed. |
 | `npm run test` | Runs the vitest unit suite. |
 | `npm run check:content` | Validates snapshot Markdown for formatting errors (run before committing a snapshot refresh). |
@@ -121,7 +121,9 @@ npm run snapshot         # writes content-snapshots/
 ```
 
 Commit `content-snapshots/`, then set `CONTENT_SOURCE=snapshot` for that
-deployment.
+deployment. File locations are defined in `src/lib/snapshot-layout.ts`; the
+snapshot adapter in `src/lib/content-source.ts` reads them and fails the build
+on any missing file.
 
 If snapshot builds must also serve file attachments, commit
 `public/attachments/` (plural) as well: `snapshot-content.mjs` downloads

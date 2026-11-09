@@ -1,23 +1,25 @@
 #!/usr/bin/env node
+/**
+ * Mirror the CMS content the site builds from into content-snapshots/
+ * (raw CMS responses; list files are one merged page) and, unless
+ * --skip-attachments, download article attachments into public/attachments/.
+ *
+ * File locations come from src/lib/snapshot-layout.ts and CMS access from
+ * src/lib/cms-client.ts (retries, build token), the same modules the
+ * snapshot content source and the HTTP content source use during the build.
+ *
+ * Usage: npm run snapshot [-- --api <url>] [-- --out <dir>] [-- --skip-attachments]
+ */
 import path from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
-
-const CONTENT_TYPES = ["blog", "notice", "document", "related_news"];
-const SNAPSHOT_PAGE_SIZE = 100;
-// File names follow the app-facing page routes in src/app/[pageSlug]/page.tsx;
-// requests use the CMS API slugs, which may differ (logo-represent routes to
-// the CMS page logo_represent).
-const PAGE_ROUTES = [
-  { file: "about", apiSlug: "about" },
-  { file: "contact", apiSlug: "contact" },
-  { file: "structure", apiSlug: "structure" },
-  { file: "faq", apiSlug: "faq" },
-  { file: "logo-represent", apiSlug: "logo_represent" },
-];
-
-function sanitizeFilename(filename) {
-  return String(filename).replace(/[^A-Za-z0-9._-]+/g, "_");
-}
+import { createCmsClient, getCmsApiUrl } from "../src/lib/cms-client.ts";
+import { fetchWithRetry } from "../src/lib/retry.ts";
+import {
+  CMS_PAGE_SLUGS,
+  SNAPSHOT_ARTICLE_TYPES,
+  SNAPSHOT_FILES,
+  attachmentFile,
+} from "../src/lib/snapshot-layout.ts";
 
 function getArg(flag) {
   const idx = process.argv.indexOf(flag);
@@ -27,67 +29,32 @@ function getArg(flag) {
   return val;
 }
 
-function hasFlag(flag) {
-  return process.argv.includes(flag);
-}
-
 const apiBase =
-  getArg("--api") ||
-  process.env.SNAPSHOT_API_URL ||
-  process.env.CMS_API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8001/api/v1";
-
-function cmsHeaders(extra = {}) {
-  const token = process.env.SITE_BUILD_TOKEN;
-  return token ? { ...extra, "X-Site-Build-Token": token } : extra;
-}
+  getArg("--api") || process.env.SNAPSHOT_API_URL || getCmsApiUrl(process.env);
+const token = process.env.SITE_BUILD_TOKEN;
+const cms = createCmsClient({ apiUrl: apiBase, token });
 
 const snapshotDir =
   getArg("--out") ||
   process.env.CONTENT_SNAPSHOT_DIR ||
   path.join(process.cwd(), "content-snapshots");
 
-const downloadAttachments = !hasFlag("--skip-attachments");
+const downloadAttachments = !process.argv.includes("--skip-attachments");
 
-async function fetchJson(url) {
-  const res = await fetch(url, { headers: cmsHeaders({ Accept: "application/json" }) });
-  if (!res.ok) {
-    throw new Error(`Fetch failed: ${res.status} ${res.statusText} (${url})`);
-  }
-  return res.json();
+async function writeJson(rel, data) {
+  const full = path.join(snapshotDir, rel);
+  await mkdir(path.dirname(full), { recursive: true });
+  await writeFile(full, JSON.stringify(data, null, 2) + "\n", "utf8");
 }
 
-async function fetchAllPages(pathname) {
-  let firstPage = null;
-  const data = [];
-  let page = 1;
-
-  while (true) {
-    const url = new URL(`${apiBase}${pathname}`);
-    url.searchParams.set("page", String(page));
-    url.searchParams.set("per_page", String(SNAPSHOT_PAGE_SIZE));
-    const response = await fetchJson(url.toString());
-    firstPage ??= response;
-
-    if (Array.isArray(response?.data)) {
-      data.push(...response.data);
-    }
-
-    const lastPage = Math.max(1, response?.meta?.last_page ?? page);
-    if (page >= lastPage || !response?.data?.length) break;
-    page += 1;
-  }
-
-  const firstMeta = firstPage?.meta ?? {};
+/** A whole paginated collection, stored as one page. */
+function asSinglePage(data) {
   return {
-    ...(firstPage ?? { data: [], links: {} }),
     data,
     meta: {
-      ...firstMeta,
       current_page: 1,
       last_page: 1,
-      per_page: data.length || SNAPSHOT_PAGE_SIZE,
+      per_page: data.length || 100,
       total: data.length,
       from: data.length ? 1 : null,
       to: data.length || null,
@@ -96,93 +63,49 @@ async function fetchAllPages(pathname) {
   };
 }
 
-async function writeJson(rel, data) {
-  const full = path.join(snapshotDir, rel);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, JSON.stringify(data, null, 2) + "\n", "utf8");
-}
-
 async function downloadFile(url, destAbsPath) {
-  const res = await fetch(url, { headers: cmsHeaders() });
-  if (!res.ok) {
-    throw new Error(`Download failed: ${res.status} ${res.statusText} (${url})`);
-  }
+  const res = await fetchWithRetry(
+    url,
+    { headers: token ? { "X-Site-Build-Token": token } : {} },
+    { timeoutMs: 60_000, describe: (r) => `Download failed: ${r.status} ${r.statusText} (${url})` }
+  );
   const buf = Buffer.from(await res.arrayBuffer());
   await mkdir(path.dirname(destAbsPath), { recursive: true });
   await writeFile(destAbsPath, buf);
 }
 
-async function snapshotPublicDocuments() {
-  try {
-    const list = await fetchAllPages("/public-documents");
-    await writeJson(path.join("public-documents", "list.json"), list);
-
-    const documents = Array.isArray(list?.data) ? list.data : [];
-    for (const document of documents) {
-      const detail = await fetchJson(`${apiBase}/public-documents/${document.slug}`);
-      await writeJson(
-        path.join("public-documents", "by-slug", `${document.slug}.json`),
-        detail
-      );
-    }
-
-    return true;
-  } catch (error) {
-    console.warn(
-      `Public documents endpoint unavailable; retaining legacy document snapshots. ${error.message}`
-    );
-    return false;
-  }
-}
-
 async function main() {
   console.log(`API: ${apiBase}`);
   console.log(`Snapshots: ${snapshotDir}`);
-  console.log(
-    `Attachments: ${downloadAttachments ? "download" : "skip"}`
-  );
+  console.log(`Attachments: ${downloadAttachments ? "download" : "skip"}`);
 
-  // Homepage (not wrapped in { data }).
-  const homepage = await fetchJson(`${apiBase}/homepage`);
-  await writeJson("homepage.json", homepage);
+  await writeJson(SNAPSHOT_FILES.homepage, await cms.get("/homepage"));
+  await writeJson(SNAPSHOT_FILES.organizationProfile, await cms.get("/organization-profile"));
 
-  // Categories (wrapped in { data }).
-  const categories = await fetchJson(`${apiBase}/categories`);
-  await writeJson("categories.json", categories);
-
-  // Pages.
-  for (const { file, apiSlug } of PAGE_ROUTES) {
-    const page = await fetchJson(`${apiBase}/pages/${apiSlug}`);
-    await writeJson(path.join("pages", `${file}.json`), page);
+  for (const slug of CMS_PAGE_SLUGS) {
+    await writeJson(SNAPSHOT_FILES.page(slug), await cms.get(`/pages/${slug}`));
   }
 
-  // Versioned public documents. Older CMS deployments may not expose this
-  // endpoint, so the legacy article snapshot below remains the fallback.
-  await snapshotPublicDocuments();
+  const documents = await cms.getAll("/public-documents");
+  await writeJson(SNAPSHOT_FILES.publicDocumentList, asSinglePage(documents));
+  for (const { slug } of documents) {
+    await writeJson(SNAPSHOT_FILES.publicDocument(slug), await cms.get(`/public-documents/${slug}`));
+  }
 
-  // Article lists + details (and optionally attachment downloads).
-  for (const type of CONTENT_TYPES) {
-    const list = await fetchAllPages(`/articles?type=${type}`);
-    await writeJson(path.join("articles", `list-${type}.json`), list);
+  for (const type of SNAPSHOT_ARTICLE_TYPES) {
+    const articles = await cms.getAll(`/articles?type=${type}`);
+    await writeJson(SNAPSHOT_FILES.articleList(type), asSinglePage(articles));
 
-    const slugs = Array.isArray(list?.data) ? list.data.map((a) => a.slug) : [];
-    for (const slug of slugs) {
-      const detail = await fetchJson(`${apiBase}/articles/${slug}`);
-      await writeJson(path.join("articles", "by-slug", `${slug}.json`), detail);
+    for (const { slug } of articles) {
+      const detail = await cms.get(`/articles/${slug}`);
+      await writeJson(SNAPSHOT_FILES.article(slug), detail);
 
       if (!downloadAttachments) continue;
-      const attachments = detail?.data?.attachments || [];
-      for (const att of attachments) {
-        const safeName = sanitizeFilename(att.original_filename || "attachment");
-        const url = `${apiBase}/articles/${slug}/attachments/${att.id}/download`;
-        const dest = path.join(
-          process.cwd(),
-          "public",
-          "attachments",
-          slug,
-          `${att.id}-${safeName}`
+      for (const att of detail?.data?.attachments ?? []) {
+        await downloadFile(
+          `${apiBase}/articles/${slug}/attachments/${att.id}/download`,
+          path.join(process.cwd(), "public", attachmentFile(slug, att.id, att.original_filename))
         );
-        await downloadFile(url, dest);
       }
     }
   }

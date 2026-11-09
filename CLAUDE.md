@@ -54,7 +54,7 @@ The site is **fully static**. There is no server, ISR or revalidation at runtime
 
 ### Snapshot Mode (Optional Fallback)
 
-Default is `CONTENT_SOURCE=api`. CI uses `CONTENT_SOURCE=snapshot`, which reads committed `content-snapshots/` instead of the CMS.
+Default is `CONTENT_SOURCE=api`. CI uses `CONTENT_SOURCE=snapshot`, which reads committed `content-snapshots/` instead of the CMS. The two modes are two adapters behind one seam, `src/lib/content-source.ts` (HTTP and snapshot); nothing else branches on the mode. Which snapshot file holds which resource is defined once in `src/lib/snapshot-layout.ts`, shared by the writer script, the snapshot adapter and `check:assets`. A missing snapshot file fails the build, like a CMS error.
 
 1. With the CMS reachable, generate snapshots: `npm run snapshot` (reads `SNAPSHOT_API_URL`, else `CMS_API_URL`; sends `X-Site-Build-Token`).
 2. Commit `content-snapshots/` and, only if snapshot builds must serve file attachments, also `public/attachments/` (plural: the folder `npm run snapshot` downloads into). This differs from the legacy `public/attachment/` (singular) migrated from Hugo. Skip the download with `npm run snapshot -- --skip-attachments`.
@@ -68,14 +68,15 @@ Backend repo: `~/Project/usher-manage-stack` (Laravel 10, port **8001**)
 API base: `CMS_API_URL`, e.g. `http://localhost:8001/api/v1` locally, `https://member.usher.org.tw/api/v1` in production.
 
 Key endpoints:
-- `GET /articles?type={blog|notice|document|related_news}&per_page=100` — article lists
+- `GET /articles?type={blog|notice|related_news}&per_page=100` — article lists
 - `GET /articles/{slug}` — article detail (response wrapped in `{ data, related }`)
 - `GET /pages/{slug}` — page detail (response wrapped in `{ data: ... }`)
-- `GET /categories` — categories (response wrapped in `{ data: [...] }`)
+- `GET /organization-profile` — organisation name, address, contact (wrapped in `{ data }`)
+- `GET /public-documents`, `GET /public-documents/{slug}` — versioned public documents (協會文件)
 - `GET /homepage` — aggregated homepage data (NOT wrapped in `data`)
 - `GET /articles/{slug}/attachments/{id}/download` — file download
 
-**API response wrappers**: Single resources are wrapped in `{ "data": { ... } }` by Laravel JsonResource. The `getPage()` and `getCategories()` helpers unwrap this. The homepage endpoint is NOT wrapped.
+**API response wrappers**: Single resources are wrapped in `{ "data": { ... } }` by Laravel JsonResource. Both content-source adapters unwrap this, so pages never see it. The homepage endpoint is NOT wrapped.
 
 ### Image Architecture
 
@@ -144,7 +145,10 @@ All five article detail routes (`/blog`, `/notice`, `/story`, `/guides`, `/relat
 
 - `astro.config.mjs` — static output, `build.format: "file"`, `trailingSlash: "never"`, Tailwind vite plugin
 - `wrangler.jsonc` — Cloudflare Workers Static Assets config (directory, html_handling, 404 page); `public/_redirects` — permanent redirects
-- `src/lib/api.ts` — API client, all data-fetching functions (errors propagate: all-or-nothing builds)
+- `src/lib/api.ts` — Content for pages: reads through the content source and normalises (errors propagate: all-or-nothing builds)
+- `src/lib/content-source.ts` — The api/snapshot seam: `ContentSource` port, HTTP and snapshot adapters, `contentSourceFromEnv()`
+- `src/lib/cms-client.ts` — Raw CMS access (base URL, build token, retries, memoisation, all pages); also used by `npm run snapshot`
+- `src/lib/snapshot-layout.ts` — Snapshot file locations, CMS page slugs, attachment paths
 - `src/lib/types.ts` — TypeScript interfaces for API data
 - `src/lib/article-paths.ts` — `getStaticPaths` for `src/pages/[section]/[slug].astro` (fetches, then asks the section catalogue)
 - `src/lib/transform.ts` — Legacy article ↔ public document mapping
@@ -216,7 +220,7 @@ article URLs anywhere else (use `sectionOf` / `canonicalPath`). The homepage
 ## Common Mistakes to Avoid
 
 - Don't change the Laravel API port — it's 8001, not 8000
-- Don't forget to unwrap `{ data: ... }` from API responses for single resources
+- Add CMS reads to the `ContentSource` port and both adapters (the contract test in `content-source.test.ts` runs them against the same content); never read `CONTENT_SOURCE` or fetch the CMS elsewhere
 - Always use optional chaining for `article.categories?.length`, `article.tags?.length`, `article.attachments?.length` — related articles from API may not include these
 - Never catch-and-fallback inside `getStaticPaths` or page frontmatter: a failed fetch must fail the build, not publish an empty page
 - Use `toRoutePath()` for the current route and never build links from `Astro.url` (with `build.format: "file"` it contains `.html`)

@@ -8,7 +8,7 @@
  * articles reference both local assets (served from public/, e.g.
  * /images/..., /uploads/..., /materiel/..., /attachment/...) and absolute
  * URLs (https://member.usher.org.tw/storage/..., remote partner logos) which
- * Next.js never serves locally. Referencing a local path that no longer
+ * the site never serves locally. Referencing a local path that no longer
  * exists under public/ breaks that image or download in production.
  *
  * Usage:
@@ -22,6 +22,7 @@
 
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
+import { attachmentFile } from "../src/lib/snapshot-layout.ts";
 
 const ROOT = process.cwd();
 const SNAPSHOTS_DIR = path.join(ROOT, "content-snapshots");
@@ -37,7 +38,7 @@ const ASSET_PREFIXES = [
   "uploads",
   "fonts",
   "og-default",
-  "favicon", // root-level favicon.ico (referenced by layout.tsx; no dir prefix)
+  "favicon", // root-level favicon.ico (referenced by Head.astro; no dir prefix)
 ];
 
 // Relative asset reference: a leading /, one of the prefixes above, and an
@@ -46,10 +47,6 @@ const ASSET_RE = new RegExp(
   String.raw`(?<=^|[^A-Za-z0-9])\/(?:${ASSET_PREFIXES.join("|")})[A-Za-z0-9_./-]*\.(?:png|jpe?g|webp|gif|svg|pdf|ai|psb|ico|woff2|docx?|pptx?)(?:[?#][^)"'\s]*)?`,
   "gi"
 );
-
-function sanitizeFilename(filename) {
-  return String(filename).replace(/[^A-Za-z0-9._-]+/g, "_");
-}
 
 async function exists(p) {
   try {
@@ -104,9 +101,9 @@ function collectJson(root, sink) {
 }
 
 /**
- * Reconstruct snapshot-mode attachment paths the same way src/lib/api.ts
- * does (getAttachmentDownloadUrl) and keep them in the "referenced" set so
- * public/attachments/ downloads are not misreported as dead.
+ * Snapshot-mode attachment paths (src/lib/snapshot-layout.ts, shared with the
+ * snapshot writer and the snapshot content source), kept in the "referenced"
+ * set so public/attachments/ downloads are not misreported as dead.
  */
 async function referencedAttachmentPaths(records) {
   const refs = new Set();
@@ -114,11 +111,8 @@ async function referencedAttachmentPaths(records) {
     const detail = record.data.data ?? {};
     const attachments = Array.isArray(detail.attachments) ? detail.attachments : [];
     if (!attachments.length) continue;
-    const slug = detail.slug;
     for (const attachment of attachments) {
-      const safe = sanitizeFilename(attachment.original_filename ?? "attachment");
-      const rel = `/attachments/${slug}/${attachment.id}-${safe}`;
-      refs.add(rel);
+      refs.add(`/${attachmentFile(detail.slug, attachment.id, attachment.original_filename)}`);
     }
   }
   return refs;
@@ -214,7 +208,7 @@ async function main() {
  * asset paths found in their text.
  */
 async function collectSourceReferences() {
-  const roots = ["src", "scripts", "docs", "next.config.ts", "README.md", "CLAUDE.md"];
+  const roots = ["src", "scripts", "docs", "astro.config.mjs", "wrangler.jsonc", "README.md", "CLAUDE.md"];
   const texts = [];
   for (const root of roots) {
     const full = path.join(ROOT, root);
@@ -224,7 +218,7 @@ async function collectSourceReferences() {
         texts.push(await readFile(full, "utf8"));
       } else {
         for (const file of await walk(full)) {
-          if (/\.(tsx?|css|mjs|md|json)$/.test(file)) {
+          if (/\.(astro|tsx?|css|mjs|md|json)$/.test(file)) {
             texts.push(await readFile(file, "utf8"));
           }
         }

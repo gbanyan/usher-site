@@ -3,10 +3,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "./PageHeader.astro";
 import Markdown from "./Markdown.astro";
 import { getPage } from "../lib/api";
+import type { CmsPageSlug } from "../lib/snapshot-layout";
 import { buildPageMetadata } from "../lib/metadata";
 
 interface Props {
-  slug: "structure" | "logo_represent" | "faq";
+  slug: Exclude<CmsPageSlug, "about" | "contact">;
   path: string;
   fallbackTitle: string;
 }
