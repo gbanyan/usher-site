@@ -73,6 +73,8 @@ async function existsAsFile(p) {
   }
 }
 
+const VOID_ELEMENTS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+
 /**
  * Split a page into template HTML and the CMS-derived regions inside it: each
  * element carrying data-cms-content, up to its matching closing tag.
@@ -86,15 +88,21 @@ function splitCmsContent(html) {
     if (marker === -1) break;
     const start = html.lastIndexOf("<", marker);
     const name = /^<([a-zA-Z][a-zA-Z0-9-]*)/.exec(html.slice(start))?.[1] ?? "div";
-    const tag = new RegExp(`<\\/?${name}\\b`, "gi");
-    tag.lastIndex = start;
-    let depth = 0;
+    const openEnd = html.indexOf(">", marker);
     let end = html.length;
-    for (let m; (m = tag.exec(html)); ) {
-      depth += m[0][1] === "/" ? -1 : 1;
-      if (depth === 0) {
-        end = html.indexOf(">", m.index) + 1;
-        break;
+    if (openEnd !== -1 && (VOID_ELEMENTS.has(name.toLowerCase()) || html[openEnd - 1] === "/")) {
+      end = openEnd + 1; // void or self-closing: the region is the tag itself
+    } else {
+      const tag = new RegExp(`<\\/?${name}\\b`, "gi");
+      tag.lastIndex = start;
+      let depth = 0;
+      for (let m; (m = tag.exec(html)); ) {
+        depth += m[0][1] === "/" ? -1 : 1;
+        if (depth === 0) {
+          const close = html.indexOf(">", m.index);
+          end = close === -1 ? html.length : close + 1;
+          break;
+        }
       }
     }
     template += html.slice(cursor, start);
