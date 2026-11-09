@@ -4,15 +4,17 @@ import PageHeader from "./PageHeader.astro";
 import Markdown from "./Markdown.astro";
 import { getPage } from "../lib/api";
 import type { CmsPageSlug } from "../lib/snapshot-layout";
-import { buildPageMetadata } from "../lib/metadata";
+import { buildPageMetadata } from "../lib/page-head";
+import { toRoutePath } from "../lib/nav";
 
 interface Props {
   slug: Exclude<CmsPageSlug, "about" | "contact">;
-  path: string;
   fallbackTitle: string;
 }
 
-const { slug, path, fallbackTitle } = Astro.props;
+const { slug, fallbackTitle } = Astro.props;
+// The route this component renders on, e.g. /faq; never a hand-written copy.
+const path = toRoutePath(Astro.url.pathname);
 const page = await getPage(slug);
 const title = page.title || fallbackTitle;
 const description = page.meta_description || `台灣尤塞氏症暨視聽弱協會 - ${title}`;

@@ -219,7 +219,7 @@ Two sources, handled differently:
 | `src/lib/api.ts` | API client and every data-fetching function |
 | `src/lib/types.ts` | Interfaces for API payloads |
 | `src/lib/article-sections.ts` | Section catalogue: which section an article belongs to, canonical URLs, listing membership |
-| `src/lib/metadata.ts`, `jsonld.ts`, `site.ts`, `sitemap.ts` | SEO helpers |
+| `src/lib/page-head.ts`, `site.ts`, `sitemap.ts` | SEO helpers: page head metadata and JSON-LD, absolute URLs, sitemap |
 | `src/lib/markdown.ts`, `nav.ts` | Build-time markdown, navigation and `toRoutePath()` |
 | `content-snapshots/` | Committed content for snapshot mode |
 | `scripts/` | Snapshots, content/asset/a11y/coverage checks, parity checker, font subsetting, logo prep |

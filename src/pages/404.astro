@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import type { PageMeta } from "../lib/metadata";
+import { DEFAULT_SHARE_IMAGE, ORGANIZATION_DESCRIPTION, type PageMeta } from "../lib/page-head";
+import { ORGANIZATION_NAME } from "../lib/contact";
 import { getSiteUrl } from "../lib/site";
 
 const QUICK_LINKS = [
@@ -13,15 +14,14 @@ const QUICK_LINKS = [
 ];
 // Production's 404 falls through to the root-layout defaults, plus noindex.
 const NOT_FOUND_META: PageMeta = {
-  title: "台灣尤塞氏症暨視聽弱協會 | 尤塞氏症以及視聽雙弱者之病友團體",
+  title: `${ORGANIZATION_NAME} | 尤塞氏症以及視聽雙弱者之病友團體`,
   absoluteTitle: true,
-  description:
-    "台灣尤塞氏症暨視聽弱協會致力於尤塞氏症（Usher Syndrome）及視聽雙重障礙者的支持與服務，提供病友交流、資源分享與權益倡導。",
+  description: ORGANIZATION_DESCRIPTION,
   canonical: getSiteUrl(),
   ogType: "website",
-  image: "/images/banner/hero-support.jpg",
+  image: DEFAULT_SHARE_IMAGE,
   locale: "zh_TW",
-  siteName: "台灣尤塞氏症暨視聽弱協會",
+  siteName: ORGANIZATION_NAME,
   noindex: true,
 };
 ---

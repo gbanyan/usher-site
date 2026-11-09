@@ -1,7 +1,7 @@
 ---
 import JsonLd from "./JsonLd.astro";
 import ResponsiveImage from "./ResponsiveImage.astro";
-import { getSiteUrl } from "../lib/site";
+import { absoluteUrl } from "../lib/site";
 
 interface BreadcrumbItem {
   label: string;
@@ -17,7 +17,6 @@ interface Props {
 
 const { title, items, description, bgImage = "/images/banner/banner.jpg" } = Astro.props;
 const allItems: BreadcrumbItem[] = [{ label: "首頁", href: "/" }, ...items];
-const siteUrl = getSiteUrl();
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -26,13 +25,7 @@ const structuredData = {
     "@type": "ListItem",
     position: index + 1,
     name: item.label,
-    ...(item.href
-      ? {
-          item: item.href.startsWith("http")
-            ? item.href
-            : `${siteUrl}${item.href.startsWith("/") ? item.href : `/${item.href}`}`,
-        }
-      : {}),
+    ...(item.href ? { item: absoluteUrl(item.href) } : {}),
   })),
 };
 ---

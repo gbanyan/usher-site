@@ -6,14 +6,13 @@ import SearchDialog from "../components/SearchDialog.astro";
 import ScrollToTop from "../components/ScrollToTop.astro";
 import JsonLd from "../components/JsonLd.astro";
 import { getOrganizationProfile } from "../lib/api";
-import { getOrganizationSchema } from "../lib/jsonld";
-import type { PageMeta } from "../lib/metadata";
+import { getOrganizationSchema, type JsonLdObject, type PageMeta } from "../lib/page-head";
 import { toRoutePath } from "../lib/nav";
 
 interface Props {
   meta: PageMeta;
   lang?: "zh-TW" | "en";
-  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  jsonLd?: JsonLdObject | JsonLdObject[];
 }
 
 const { meta, lang = "zh-TW", jsonLd } = Astro.props;

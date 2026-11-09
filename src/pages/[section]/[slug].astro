@@ -2,9 +2,8 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ArticleDetail from "../../components/ArticleDetail.astro";
 import { getArticleDetailPaths } from "../../lib/article-paths";
-import { buildArticleMetadata } from "../../lib/metadata";
-import { getArticleSchema } from "../../lib/jsonld";
-import { ARTICLE_SECTION_CONFIG, type ArticleSectionType } from "../../lib/article-sections";
+import { buildArticleHead } from "../../lib/page-head";
+import type { ArticleSectionType } from "../../lib/article-sections";
 import { toRoutePath } from "../../lib/nav";
 import type { Article, ArticleSummary } from "../../lib/types";
 
@@ -20,13 +19,9 @@ interface Props {
 
 const { section, article, related } = Astro.props;
 const { slug } = Astro.params;
-const config = ARTICLE_SECTION_CONFIG[section];
-const pathname = toRoutePath(Astro.url.pathname);
+const head = buildArticleHead(article, section, toRoutePath(Astro.url.pathname));
 ---
 
-<BaseLayout
-  meta={buildArticleMetadata(article, pathname, config.fallbackDescription)}
-  jsonLd={getArticleSchema(article, pathname, config.fallbackDescription)}
->
+<BaseLayout meta={head.meta} jsonLd={head.jsonLd}>
   <ArticleDetail type={section} slug={slug!} article={article} related={related} />
 </BaseLayout>
