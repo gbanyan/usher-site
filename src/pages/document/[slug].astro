@@ -4,8 +4,7 @@ import { safeUrl } from "../../lib/url";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import { getAllPublicDocumentSlugs, getPublicDocument } from "../../lib/api";
-import { buildPageMetadata } from "../../lib/metadata";
-import { getWebPageSchema } from "../../lib/jsonld";
+import { buildDocumentHead } from "../../lib/page-head";
 import { getDocumentUpdatedAt } from "../../lib/transform";
 import { formatDate } from "../../lib/utils";
 import { toRoutePath } from "../../lib/nav";
@@ -25,17 +24,13 @@ interface Props {
 }
 
 const { document, related } = Astro.props;
-const pathname = toRoutePath(Astro.url.pathname);
+const head = buildDocumentHead(document, toRoutePath(Astro.url.pathname));
 const updatedAt = getDocumentUpdatedAt(document);
-const description = document.summary || document.description || "協會公開文件與下載";
 const hashPreview = (hash: string | null | undefined) => (hash ? `${hash.slice(0, 16)}...` : null);
 const BTN = "inline-flex items-center rounded-md border border-white/20 px-3 py-1.5 text-xs font-medium text-gray-200 hover:bg-white/10";
 ---
 
-<BaseLayout
-  meta={buildPageMetadata(document.title, description, pathname, {})}
-  jsonLd={getWebPageSchema(document.title, description, pathname)}
->
+<BaseLayout meta={head.meta} jsonLd={head.jsonLd}>
   <div data-pagefind-body>
     <PageHeader
       title={document.title}

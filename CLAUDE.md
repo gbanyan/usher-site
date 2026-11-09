@@ -111,7 +111,7 @@ The old `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_SITE_URL` are still read as fallb
 - **Metadata**: `metadataBase`, Open Graph, Twitter Cards, canonical URLs on all pages
 - **JSON-LD**: Organization (layout), Article (article pages), WebPage (document pages)
 - **GEO**: `geo.region: TW`, `geo.placename: Taiwan` in root layout
-- **Helpers**: `src/lib/site.ts` (`getSiteUrl`), `src/lib/metadata.ts` (`buildArticleMetadata`, `buildPageMetadata`), `src/lib/jsonld.ts`
+- **Helpers**: `src/lib/page-head.ts` is the one page-head module: `buildArticleHead(article, section, path)` and `buildDocumentHead(document, path)` return `{ meta, jsonLd }` from the same description, image and URL; `buildPageMetadata`, `buildHomeMetadata`, `getOrganizationSchema` cover the rest. `src/lib/site.ts` has `getSiteUrl()` and `absoluteUrl()` (the only rule for making a path absolute). Organisation name, LINE and Facebook URLs live in `src/lib/contact.ts`.
 
 ### Bare domain redirect
 
@@ -154,7 +154,7 @@ All five article detail routes (`/blog`, `/notice`, `/story`, `/guides`, `/relat
 - `src/lib/markdown.ts` — Build-time markdown to sanitised HTML
 - `src/lib/nav.ts` — Navigation model and `toRoutePath()`
 - `src/lib/paginated-dom.ts` — Shared client-side pagination logic
-- `src/lib/sitemap.ts`, `metadata.ts`, `jsonld.ts`, `site.ts` — SEO helpers
+- `src/lib/page-head.ts`, `site.ts`, `sitemap.ts` — SEO helpers (page head metadata + JSON-LD, absolute URLs, sitemap)
 - `src/lib/parity.ts` — Logic behind `check:parity`
 - `src/layouts/BaseLayout.astro` — Root layout (Head, Header, Footer, skip link, JSON-LD)
 - `src/styles/global.css` — Tailwind config with custom theme colors

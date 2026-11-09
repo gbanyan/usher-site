@@ -4,7 +4,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Markdown from "../components/Markdown.astro";
 import { getAllPublicDocuments, getOrganizationProfile, getPage } from "../lib/api";
-import { buildPageMetadata } from "../lib/metadata";
+import { buildPageMetadata } from "../lib/page-head";
 import { GOVERNANCE_DOCUMENTS, findGovernanceDocuments } from "../lib/governance";
 import { getDocumentUpdatedAt } from "../lib/transform";
 import { formatDate } from "../lib/utils";

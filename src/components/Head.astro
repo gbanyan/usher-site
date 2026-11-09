@@ -1,21 +1,17 @@
 ---
 import "../styles/global.css";
-import type { PageMeta } from "../lib/metadata";
-import { getSiteUrl } from "../lib/site";
+import type { PageMeta } from "../lib/page-head";
+import { ORGANIZATION_NAME } from "../lib/contact";
+import { absoluteUrl } from "../lib/site";
 
 interface Props {
   meta: PageMeta;
 }
 
-const TITLE_SUFFIX = "台灣尤塞氏症暨視聽弱協會";
-
 const { meta } = Astro.props;
-const siteUrl = getSiteUrl();
-const fullTitle = meta.absoluteTitle ? meta.title : `${meta.title} | ${TITLE_SUFFIX}`;
+const fullTitle = meta.absoluteTitle ? meta.title : `${meta.title} | ${ORGANIZATION_NAME}`;
 const ogDescription = meta.ogDescription ?? meta.description;
-const imageUrl = /^https?:\/\//.test(meta.image)
-  ? meta.image
-  : `${siteUrl}${meta.image.startsWith("/") ? "" : "/"}${meta.image}`;
+const imageUrl = absoluteUrl(meta.image);
 ---
 
 <meta charset="utf-8" />
