@@ -63,7 +63,7 @@ const SOCIAL_LINKS = [
       </div>
 
       <nav class="lg:col-span-2" aria-label={isEnglish ? EN_COPY.footer.quickLinks : "頁尾快速連結"}>
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-white/90 text-balance">
+        <h2 class="text-sm font-semibold text-white/90 text-balance">
           {isEnglish ? EN_COPY.footer.quickLinks : "快速連結"}
         </h2>
         <ul class="mt-4 space-y-2" role="list">
@@ -74,7 +74,7 @@ const SOCIAL_LINKS = [
                   href={link.href}
                   class="inline-flex items-center gap-2 text-sm text-white/70 transition-colors duration-200 hover:text-accent-light"
                 >
-                  <Icon name={link.icon} class="h-4 w-4 text-accent" />
+                  <Icon name={link.icon} class="h-4 w-4 text-white/60" />
                   {link.label}
                 </a>
               </li>
@@ -84,7 +84,7 @@ const SOCIAL_LINKS = [
       </nav>
 
       <div class="lg:col-span-3">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-white/90 text-balance">
+        <h2 class="text-sm font-semibold text-white/90 text-balance">
           {isEnglish ? EN_COPY.footer.social : "社群連結"}
         </h2>
         <ul class="mt-4 space-y-3" role="list">
@@ -120,27 +120,27 @@ const SOCIAL_LINKS = [
       <div class="lg:col-span-3" role="group" aria-labelledby="footer-contact-heading">
         <h2
           id="footer-contact-heading"
-          class="text-sm font-semibold uppercase tracking-wider text-white/90 text-balance"
+          class="text-sm font-semibold text-white/90 text-balance"
         >
           {isEnglish ? EN_COPY.footer.contact : "聯繫資訊"}
         </h2>
         <ul class="mt-4 space-y-3 text-sm text-white/70" role="list">
           <li class="flex items-start gap-2">
-            <Icon name="address" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <Icon name="address" class="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
             <div>
               <span class="block font-medium text-white/90">{isEnglish ? EN_COPY.footer.address : "地址"}</span>
               <span class="whitespace-pre-line">{profile.address}</span>
             </div>
           </li>
           <li class="flex items-start gap-2">
-            <Icon name="business-id" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <Icon name="business-id" class="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
             <div>
               <span class="block font-medium text-white/90">{isEnglish ? EN_COPY.footer.taxId : "統一編號"}</span>
               {profile.tax_id}
             </div>
           </li>
           <li class="flex items-start gap-2">
-            <Icon name="email" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <Icon name="email" class="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
             <div>
               <span class="block font-medium text-white/90">{isEnglish ? EN_COPY.footer.email : "電子信箱"}</span>
               <a
@@ -153,7 +153,7 @@ const SOCIAL_LINKS = [
             </div>
           </li>
           <li class="flex items-start gap-2">
-            <Icon name="phone" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <Icon name="phone" class="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
             <div>
               <span class="block font-medium text-white/90">{isEnglish ? EN_COPY.footer.phone : "聯絡電話"}</span>
               <a href={getPhoneHref(profile.phone)} class="transition-colors duration-200 hover:text-accent-light">

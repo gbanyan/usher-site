@@ -38,17 +38,17 @@ const BTN = "inline-flex items-center rounded-md border border-white/20 px-3 py-
     />
 
     <article class="mx-auto max-w-5xl px-6 py-12 lg:px-8">
-      <section class="rounded-xl border border-white/15 bg-primary-dark/70 p-6 shadow-sm shadow-black/20">
+      <section class="rounded-xl border border-white/10 bg-primary/40 p-6">
         <div class="flex flex-wrap items-center gap-2">
           {
             document.category && (
-              <span class="rounded-full bg-accent/15 px-3 py-1 text-xs font-medium text-accent-light">
+              <span class="rounded bg-accent/15 px-2 py-0.5 text-xs font-medium text-accent-light">
                 {document.category.name}
               </span>
             )
           }
-          <span class="rounded-full border border-white/20 px-3 py-1 text-xs text-gray-200">{document.access_level_label}</span>
-          <span class="rounded-full border border-white/20 px-3 py-1 text-xs text-gray-200">{document.status_label}</span>
+          <span class="rounded border border-white/20 px-2 py-0.5 text-xs text-gray-200">{document.access_level_label}</span>
+          <span class="rounded border border-white/20 px-2 py-0.5 text-xs text-gray-200">{document.status_label}</span>
         </div>
 
         <dl class="mt-4 grid grid-cols-1 gap-3 text-sm text-gray-200 sm:grid-cols-2">
@@ -87,7 +87,7 @@ const BTN = "inline-flex items-center rounded-md border border-white/20 px-3 py-
         </div>
       </section>
 
-      <section class="mt-8 rounded-xl border border-white/15 bg-primary-dark/70 p-6 shadow-sm shadow-black/20" aria-labelledby="versions-heading">
+      <section class="mt-8 rounded-xl border border-white/10 bg-primary/40 p-6" aria-labelledby="versions-heading">
         <h2 id="versions-heading" class="text-xl font-semibold text-white">版本資訊</h2>
 
         {
@@ -185,7 +185,7 @@ const BTN = "inline-flex items-center rounded-md border border-white/20 px-3 py-
       {
         related.length > 0 && (
           <section
-            class="mt-8 rounded-xl border border-white/15 bg-primary-dark/70 p-6 shadow-sm shadow-black/20"
+            class="mt-8 rounded-xl border border-white/10 bg-primary/40 p-6"
             aria-labelledby="related-heading"
             data-pagefind-ignore
           >

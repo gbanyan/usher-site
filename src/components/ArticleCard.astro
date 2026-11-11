@@ -48,26 +48,19 @@ const articleUrl = canonicalPath(article);
 ---
 
 <article
-  class="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-primary/40 shadow-sm transition-shadow duration-200 hover:shadow-md hover:shadow-accent/20"
+  class="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-primary/40 transition-colors duration-150 hover:border-white/25"
   aria-labelledby={`article-title-${article.id}`}
 >
   {
     article.is_pinned && (
-      <div class="absolute left-3 top-3 z-10 flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-primary-dark shadow">
-        <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-          <path
-            fill-rule="evenodd"
-            d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z"
-            clip-rule="evenodd"
-          />
-        </svg>
-        <span>置頂</span>
+      <div class="absolute left-3 top-3 z-10 rounded-md bg-primary-dark/90 px-2 py-1 text-xs font-medium text-accent-light">
+        置頂
       </div>
     )
   }
 
   <a href={articleUrl} tabindex="-1" aria-hidden="true">
-    <div class="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-primary/80 to-primary-light/60">
+    <div class="relative aspect-[16/9] overflow-hidden bg-primary">
       {
         article.featured_image_url ? (
           <ResponsiveImage
@@ -78,7 +71,7 @@ const articleUrl = canonicalPath(article);
             height="360"
             loading="lazy"
             decoding="async"
-            class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            class="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
           <div class="flex h-full items-center justify-center">
@@ -93,7 +86,7 @@ const articleUrl = canonicalPath(article);
     </div>
   </a>
 
-  <div class="flex flex-1 flex-col p-4 bg-primary-dark/80 backdrop-blur-sm">
+  <div class="flex flex-1 flex-col p-4 bg-primary-dark/80">
     <div class="mb-2 flex flex-wrap items-center gap-2">
       {
         showType && (
@@ -131,7 +124,7 @@ const articleUrl = canonicalPath(article);
       article.categories?.length > 0 && (
         <div class="mt-auto flex flex-wrap gap-1.5 pt-2">
           {article.categories.map((category) => (
-            <span class="inline-block rounded-full border border-white/20 px-2 py-0.5 text-xs text-muted">
+            <span class="inline-block rounded border border-white/20 px-2 py-0.5 text-xs text-muted">
               {category.name}
             </span>
           ))}

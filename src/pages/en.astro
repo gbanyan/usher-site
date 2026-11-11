@@ -7,7 +7,7 @@ import { optimizeImage } from "../lib/images";
 import { getChineseStoryFallbackArticles, getOrganizationProfile } from "../lib/api";
 import { buildHomeMetadata } from "../lib/page-head";
 import { EN_COPY } from "../lib/i18n";
-import { DOCUMENTARY, PARTNERS as SHARED_PARTNERS } from "../data/homepage";
+import { DOCUMENTARY, FEATURE_ICON_PATHS, FEATURE_ITEMS, PARTNERS as SHARED_PARTNERS } from "../data/homepage";
 
 const SLIDES = [
   {
@@ -68,7 +68,6 @@ const PARTNERS = SHARED_PARTNERS.flatMap((partner) => {
   return copy ? [{ ...copy, logo: partner.logo, website: partner.website }] : [];
 });
 
-const FEATURE_SYMBOLS = ["✦", "◌", "◉", "＋"];
 
 // api mode: failures propagate so the build fails; snapshot fallback lives in api.ts.
 const [profile, stories] = await Promise.all([getOrganizationProfile(), getChineseStoryFallbackArticles()]);
@@ -77,7 +76,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
 ---
 
 <BaseLayout meta={buildHomeMetadata("en")} lang="en">
-  <div data-pagefind-body class="bg-black text-white">
+  <div data-pagefind-body class="bg-primary-dark text-white">
     <HeroSlider slides={SLIDES} locale="en" />
 
     <section id="usher-syndrome" class="relative z-10 w-full bg-gray-100" aria-labelledby="feature-heading-en">
@@ -93,18 +92,17 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
               class="absolute inset-0 h-full w-full object-cover"
             />
           </div>
-          <div class="w-full p-6 sm:p-12 lg:col-span-8 lg:pl-[70px] lg:pr-[10%] lg:pt-[80px] xl:pr-[30%]">
+          <div class="w-full p-6 sm:p-12 lg:col-span-8 lg:px-16 lg:py-20 xl:pr-32">
             <h2 id="feature-heading-en" class="sr-only">{EN_COPY.home.featureHeading}</h2>
             <div class="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 sm:gap-y-12">
               {
                 EN_COPY.home.features.map((feature, index) => (
                   <article class="text-white">
-                    <span
-                      class="flex h-10 w-10 items-center justify-center rounded-full border border-accent text-xl text-accent"
-                      aria-hidden="true"
-                    >
-                      {FEATURE_SYMBOLS[index]}
-                    </span>
+                    <svg class="h-10 w-10 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      {FEATURE_ICON_PATHS[FEATURE_ITEMS[index].icon].map((d) => (
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d={d} />
+                      ))}
+                    </svg>
                     <h3 class="mt-6 text-heading-3">{feature.name}</h3>
                     <p class="mt-4 text-body text-muted">{feature.content}</p>
                   </article>
@@ -119,7 +117,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
     <section id="about" class="py-14 sm:py-20" aria-labelledby="about-heading-en">
       <div class="mx-auto grid max-w-6xl items-center gap-8 px-6 md:grid-cols-2 lg:px-8">
         <div>
-          <p class="text-sm font-medium uppercase tracking-wider text-accent">About</p>
+          <p class="text-sm font-medium text-accent">About</p>
           <h2 id="about-heading-en" class="mt-3 text-heading-2 text-accent">{EN_COPY.home.communityTitle}</h2>
           <p class="mt-4 whitespace-pre-line text-body text-muted">{EN_COPY.home.communityContent}</p>
           <a
@@ -146,7 +144,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
       fallbackStories.length > 0 && (
         <section id="stories" class="bg-primary-light py-16 sm:py-24" aria-labelledby="stories-heading-en">
           <div class="mx-auto max-w-6xl px-6 lg:px-8">
-            <p class="text-sm font-medium uppercase tracking-wider text-accent">{EN_COPY.home.storiesTitle}</p>
+            <p class="text-sm font-medium text-accent">{EN_COPY.home.storiesTitle}</p>
             <h2 id="stories-heading-en" class="mt-3 text-heading-2 text-white">
               Stories from our community
             </h2>
@@ -171,7 +169,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
 
     <section class="bg-accent py-14 text-center text-primary-dark sm:py-20" aria-labelledby="support-heading-en">
       <div class="mx-auto max-w-3xl px-6 lg:px-8">
-        <p class="text-sm font-medium uppercase tracking-wider text-primary-dark/90">{EN_COPY.home.supportEyebrow}</p>
+        <p class="text-sm font-medium text-primary-dark/90">{EN_COPY.home.supportEyebrow}</p>
         <h2 id="support-heading-en" class="mt-3 text-heading-2">{EN_COPY.home.supportTitle}</h2>
         <a
           href="/en#contact"
@@ -201,7 +199,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
           </a>
         </div>
         <div>
-          <p class="text-sm font-medium uppercase tracking-wider text-accent">Documentary</p>
+          <p class="text-sm font-medium text-accent">Documentary</p>
           <h2 id="documentary-heading-en" class="mt-3 text-heading-2 text-white">{EN_COPY.home.documentaryTitle}</h2>
           <p class="mt-5 whitespace-pre-line text-body text-white/80">{EN_COPY.home.documentaryContent}</p>
         </div>
@@ -246,7 +244,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
     <section id="contact" class="bg-primary-light py-16 sm:py-24" aria-labelledby="contact-heading-en">
       <div class="mx-auto grid max-w-6xl gap-8 px-6 md:grid-cols-2 lg:px-8">
         <div>
-          <p class="text-sm font-medium uppercase tracking-wider text-accent">{EN_COPY.contact.title}</p>
+          <p class="text-sm font-medium text-accent">{EN_COPY.contact.title}</p>
           <h2 id="contact-heading-en" class="mt-3 text-heading-2 text-white">{EN_COPY.contact.description}</h2>
           <p class="mt-5 max-w-xl text-body text-muted">
             We welcome questions from people with Usher syndrome, families, researchers, accessibility partners, and anyone who would like to support the community.
