@@ -52,21 +52,25 @@ export const EN_COPY = {
     features: [
       {
         name: "What is Usher Syndrome?",
+        icon: "search",
         content:
           "Usher syndrome is a rare genetic disorder affecting an estimated 400,000 people worldwide. Its primary characteristics are congenital hearing loss and retinitis pigmentosa, which affects the eyes. Some people with Usher syndrome may also experience balance issues.",
       },
       {
         name: "Hearing Loss",
+        icon: "headphone",
         content:
           "People with Usher syndrome may experience hearing loss at birth or progressively as they grow. This is primarily sensorineural hearing loss, typically affecting mid-to-high frequencies.",
       },
       {
         name: "Retinitis Pigmentosa",
+        icon: "eye",
         content:
           "Usher syndrome causes retinitis pigmentosa. The affected retina gradually degenerates, leading to night blindness and a narrowed visual field, often referred to as tunnel vision—a condition where only central vision remains.",
       },
       {
         name: "Balance Issues and Others",
+        icon: "balance",
         content:
           "Some types of Usher syndrome involve mild to severe balance issues. There are also case reports of loss of smell and taste. Clinically, Usher syndrome is traditionally classified by symptom severity and disease progression.",
       },

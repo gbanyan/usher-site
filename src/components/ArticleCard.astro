@@ -48,7 +48,7 @@ const articleUrl = canonicalPath(article);
 ---
 
 <article
-  class="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-primary/40 transition-colors duration-150 hover:border-white/25"
+  class="group relative flex flex-col overflow-hidden rounded-xl border border-white/20 bg-primary/60 transition-colors duration-150 hover:border-white/40"
   aria-labelledby={`article-title-${article.id}`}
 >
   {
@@ -60,7 +60,7 @@ const articleUrl = canonicalPath(article);
   }
 
   <a href={articleUrl} tabindex="-1" aria-hidden="true">
-    <div class="relative aspect-[16/9] overflow-hidden bg-primary">
+    <div class="relative aspect-[16/9] overflow-hidden bg-primary-light">
       {
         article.featured_image_url ? (
           <ResponsiveImage

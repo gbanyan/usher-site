@@ -7,7 +7,7 @@ import { optimizeImage } from "../lib/images";
 import { getChineseStoryFallbackArticles, getOrganizationProfile } from "../lib/api";
 import { buildHomeMetadata } from "../lib/page-head";
 import { EN_COPY } from "../lib/i18n";
-import { DOCUMENTARY, FEATURE_ICON_PATHS, FEATURE_ITEMS, PARTNERS as SHARED_PARTNERS } from "../data/homepage";
+import { DOCUMENTARY, FEATURE_ICON_PATHS, PARTNERS as SHARED_PARTNERS } from "../data/homepage";
 
 const SLIDES = [
   {
@@ -68,7 +68,6 @@ const PARTNERS = SHARED_PARTNERS.flatMap((partner) => {
   return copy ? [{ ...copy, logo: partner.logo, website: partner.website }] : [];
 });
 
-
 // api mode: failures propagate so the build fails; snapshot fallback lives in api.ts.
 const [profile, stories] = await Promise.all([getOrganizationProfile(), getChineseStoryFallbackArticles()]);
 const fallbackStories = stories.slice(0, 3);
@@ -76,11 +75,11 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
 ---
 
 <BaseLayout meta={buildHomeMetadata("en")} lang="en">
-  <div data-pagefind-body class="bg-primary-dark text-white">
+  <div data-pagefind-body class="text-white">
     <HeroSlider slides={SLIDES} locale="en" />
 
     <section id="usher-syndrome" class="relative z-10 w-full bg-gray-100" aria-labelledby="feature-heading-en">
-      <div class="relative -mt-12 w-full bg-primary-dark shadow-xl sm:-mt-24">
+      <div class="relative -mt-12 w-full border-b border-white/10 bg-primary-dark shadow-xl sm:-mt-24">
         <div class="grid w-full lg:grid-cols-12">
           <div class="relative hidden min-h-[400px] lg:col-span-4 lg:block">
             <ResponsiveImage
@@ -96,10 +95,10 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
             <h2 id="feature-heading-en" class="sr-only">{EN_COPY.home.featureHeading}</h2>
             <div class="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 sm:gap-y-12">
               {
-                EN_COPY.home.features.map((feature, index) => (
+                EN_COPY.home.features.map((feature) => (
                   <article class="text-white">
                     <svg class="h-10 w-10 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                      {FEATURE_ICON_PATHS[FEATURE_ITEMS[index].icon].map((d) => (
+                      {FEATURE_ICON_PATHS[feature.icon].map((d) => (
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d={d} />
                       ))}
                     </svg>

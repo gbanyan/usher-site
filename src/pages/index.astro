@@ -56,7 +56,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
 
     <section class="relative z-10 w-full bg-gray-100" aria-labelledby="feature-heading">
       <div class="w-full">
-        <div class="relative -mt-12 w-full bg-primary-dark shadow-xl sm:-mt-24">
+        <div class="relative -mt-12 w-full border-b border-white/10 bg-primary-dark shadow-xl sm:-mt-24">
           <div class="grid w-full lg:grid-cols-12">
             <div class="relative hidden min-h-[400px] lg:col-span-4 lg:block">
               <ResponsiveImage
@@ -175,7 +175,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
             href={DOCUMENTARY.videoLink}
             target="_blank"
             rel="noopener noreferrer"
-            class="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-primary-dark transition-[background-color,transform] duration-150 hover:bg-accent-light active:scale-95 sm:h-20 sm:w-20"
+            class="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-primary-dark transition-[background-color,scale] duration-150 hover:bg-accent-light active:scale-95 sm:h-20 sm:w-20"
             aria-label="播放紀錄片影片（在新視窗開啟）"
           >
             <svg class="ml-1 h-6 w-6 sm:h-8 sm:w-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -201,7 +201,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
             PARTNERS.map((partner) => {
               const linkClass =
                 "flex min-w-0 flex-col items-center gap-2 text-center transition-opacity duration-150 hover:opacity-80";
-              const container = `relative ${partner.logoSize ?? "h-14 w-24 sm:h-16 sm:w-28"}`;
+              const container = `relative max-w-full ${partner.logoSize ?? "h-14 w-24 sm:h-16 sm:w-28"}`;
               const wrapper = partner.logoOnLightBg ? `rounded-lg bg-white p-2 ${container}` : container;
               return (
                 <li class="min-w-0">

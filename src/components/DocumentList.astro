@@ -14,7 +14,7 @@ const { documents } = Astro.props;
 ---
 
 <div data-doc-list {...paginationRootAttrs(PAGE_SIZE)}>
-  <div class="hidden overflow-hidden rounded-xl border border-white/10 bg-primary/40 md:block">
+  <div class="hidden overflow-hidden rounded-xl border border-white/20 bg-primary/60 md:block">
     <table class="min-w-full divide-y divide-white/10">
       <caption class="sr-only">協會文件公開資源列表</caption>
       <thead class="bg-primary/60">
@@ -66,7 +66,7 @@ const { documents } = Astro.props;
                   <div class="flex flex-nowrap justify-end gap-2">
                     <a
                       href={detailUrl}
-                      class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-white/20 px-3 py-1.5 text-xs font-medium text-gray-200 transition-colors hover:bg-white/10"
+                      class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-accent px-3 py-1.5 text-xs font-medium text-accent-light transition-colors hover:bg-accent hover:text-primary-dark"
                     >
                       查看詳情
                     </a>
@@ -74,7 +74,7 @@ const { documents } = Astro.props;
                       <a
                         href={safeUrl(document.links.download_url) || undefined}
                         aria-label={`下載「${document.title}」`}
-                        class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-white/20 px-3 py-1.5 text-xs font-medium text-gray-200 transition-colors hover:bg-white/10"
+                        class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-white/50 px-3 py-1.5 text-xs font-medium text-gray-200 transition-colors hover:bg-white/10"
                       >
                         下載
                       </a>
@@ -95,7 +95,7 @@ const { documents } = Astro.props;
         const detailUrl = `/document/${document.slug}`;
         const updatedLabel = documentUpdatedLabel(document);
         return (
-          <li class="rounded-xl border border-white/10 bg-primary/40 p-4">
+          <li class="rounded-xl border border-white/20 bg-primary/60 p-4">
             <h3 class="text-balance text-base font-semibold text-white">
               <a href={detailUrl} class="hover:text-accent">
                 {document.title}
@@ -121,7 +121,7 @@ const { documents } = Astro.props;
             <div class="mt-4 flex flex-nowrap gap-2">
               <a
                 href={detailUrl}
-                class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-white/20 px-3 py-1.5 text-xs font-medium text-gray-200 transition-colors hover:bg-white/10"
+                class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-accent px-3 py-1.5 text-xs font-medium text-accent-light transition-colors hover:bg-accent hover:text-primary-dark"
               >
                 查看詳情
               </a>
@@ -129,7 +129,7 @@ const { documents } = Astro.props;
                 <a
                   href={safeUrl(document.links.download_url) || undefined}
                   aria-label={`下載「${document.title}」`}
-                  class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-white/20 px-3 py-1.5 text-xs font-medium text-gray-200 transition-colors hover:bg-white/10"
+                  class="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-white/50 px-3 py-1.5 text-xs font-medium text-gray-200 transition-colors hover:bg-white/10"
                 >
                   下載
                 </a>
