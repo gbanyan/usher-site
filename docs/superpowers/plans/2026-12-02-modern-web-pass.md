@@ -80,7 +80,7 @@ Not deleted (false positives / not ours): `apex-redirect/worker.js` (wrangler en
 
 ## Review log (round 1, 2026-12-02)
 
-Reviewers: Fable (claude-fable-5-2, measured with playwright-cli on the existing dist), Codex gpt-6.2-astra (effort high, read-only), agy Gemini 4 Carbon (High). Reports: scratchpad `review1/`.
+Reviewers: Fable (claude-fable-5-2, measured with playwright-cli on the existing dist), Codex gpt-6.2-astra (effort high, read-only), agy Gemini 4 Carbon (High). (Full reports were kept only in the session scratchpad; the triage below is the record.)
 
 ### Corrections accepted (plan was wrong)
 - **Item 3 focus-ring finding is false** (Fable measured, Codex checked compiled CSS): the unlayered `:focus-visible` outline in `global.css:53` beats layered `focus-visible:outline-none`. Downgraded to dead-class cleanup. The real forced-colours bug is the search option selected by colour only (`SearchDialog.astro:83-86`), and the hero dots drawn as backgrounds.
@@ -107,7 +107,7 @@ Reviewers: Fable (claude-fable-5-2, measured with playwright-cli on the existing
 ### Implementation verification (round 1)
 - Default text size, Chromium: header 68/80px, hero 550/800px, page header 300/400px, no horizontal scroll at 375/1440 — identical to the pre-change build.
 - 200% text (root 32px proxy), Chromium and WebKit, 320 and 375px, on /, /about, /news and the longest notice: no horizontal scroll (before: 475px at 375), page headers contain their text, hero CTA clear of the controls; the header row stops being sticky when it takes more than a quarter of the viewport (before: a 529px sticky header).
-- Search dialog, both engines: close button, Esc, backdrop tap, tap inside stays open; focus returns to the search button (WebKit pointer-open included); fallback path forced in Chromium (`closedBy` deleted): backdrop closes, inside click and drag-out stay open; /contact is found by search.
+- Search dialog, both engines: close button, Esc, backdrop tap, tap inside stays open; focus returns to the search button (WebKit pointer-open included); fallback path: see round 2 (the round-1 test deleted only the IDL property and left the attribute, so it did not isolate the fallback); /contact is found by search.
 - Header, both engines: keyboard open, Tab out closes, hover opens, click pins, Esc closes; no `aria-haspopup`; `aria-current` only on the exact page. Landscape 667×375 drawer scrolls to its last item; Esc returns focus to the toggle.
 - Carousel: focus entering stops rotation (toggle reads 播放輪播), Next announces 「第 2 / 3 張：…」, Pause is the first control.
 - `npm test`, `npm run lint` (astro check + ESLint), `check:a11y`, `check:content`, `check:assets`: pass.
@@ -122,7 +122,8 @@ Reviewers: Codex gpt-6.2-astra (high) and agy Gemini 4 Carbon (High), on `git di
 - Overflow at large text on routes not covered in round 1 (/contact, /en, /faq, documents, articles): `min-w-0` on grid/flex items, `overflow-wrap: anywhere` for e-mail links and prose links, `break-word` on display headings, `break-all` on hashes. Page header vertical padding reduced on mobile.
 - `lang="zh-TW"` on the Chinese address and name in the /en footer; transparent border on the back-to-top button for forced colours. (The ArticleCard 「發佈日期」 label is unchanged; on /en it sits inside a `lang="zh-TW"` list.)
 
-Verification after round 2: every built page (51) at 24 px and 32 px root on 320 and 375 px: no horizontal scroll except 6 pages at 32 px root on 320 px (beyond the WCAG 200 % / 320 px criteria), ≤30 px, all inside CMS article content (lists, blockquotes, attachment names) or one English heading. Default sizes unchanged. Behaviour suite and the round-2 regressions pass identically in Chromium and WebKit; forced `closedby` fallback passes. All npm gates pass.
+Verification after round 2: every built page (51) at 24 px and 32 px root on 320 and 375 px: no horizontal scroll except 6 pages at 32 px root on 320 px (beyond the WCAG 200 % / 320 px criteria), ≤30 px, all inside CMS article content (lists, blockquotes, attachment names) or one English heading. Default sizes unchanged. Behaviour suite and the round-2 regressions pass identically in Chromium and WebKit. The `closedby` fallback, isolated (IDL property deleted and attribute removed), passes with touch taps on emulated iPhone 15 (WebKit) and Android (Chromium): backdrop tap closes, tap inside stays open. 360 px: all 51 pages clean at 24 and 32 px root. All npm gates pass.
+- After deploy: the /contact 社群連結 card is excluded from Pagefind (`data-pagefind-ignore`), so site search does not surface the LINE invite (memory: keep its current visibility); 捐款/地址 still find /contact.
 
 ### Not code (reported to the user)
 - `/notice/20240111-first-committee` links `/files/第一屆第一次會員代表大會議程檔案.zip`, which does not exist; fix in the CMS.
