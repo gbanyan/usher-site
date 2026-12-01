@@ -17,8 +17,8 @@ const currentYear = new Date().getFullYear();
 
 const QUICK_LINKS: { label: string; href: string; icon: IconName }[] = [
   { label: "活動與公告", href: "/news", icon: "notice" },
-  { label: "研究資源", href: "/research", icon: "research" },
   { label: "協會文件", href: "/document", icon: "document" },
+  { label: "建議與指引", href: "/guides", icon: "research" },
   { label: "常見問題", href: "/faq", icon: "document" },
 ];
 const EN_QUICK_LINKS: { label: string; href: string; icon: IconName }[] = [
@@ -47,7 +47,7 @@ const SOCIAL_LINKS = [
 }));
 ---
 
-<footer role="contentinfo" class="border-t border-primary/10 bg-primary text-white" data-pagefind-ignore>
+<footer class="border-t border-primary/10 bg-primary text-white" data-pagefind-ignore>
   <div class="mx-auto max-w-7xl px-6 py-12 lg:px-8">
     <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-12">
       <div class="lg:col-span-4" role="group" aria-labelledby="footer-association">
@@ -127,21 +127,21 @@ const SOCIAL_LINKS = [
         <ul class="mt-4 space-y-3 text-sm text-white/70" role="list">
           <li class="flex items-start gap-2">
             <Icon name="address" class="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
-            <div>
+            <div class="min-w-0 wrap-anywhere">
               <span class="block font-medium text-white/90">{isEnglish ? EN_COPY.footer.address : "地址"}</span>
               <span class="whitespace-pre-line">{profile.address}</span>
             </div>
           </li>
           <li class="flex items-start gap-2">
             <Icon name="business-id" class="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
-            <div>
+            <div class="min-w-0 wrap-anywhere">
               <span class="block font-medium text-white/90">{isEnglish ? EN_COPY.footer.taxId : "統一編號"}</span>
               {profile.tax_id}
             </div>
           </li>
           <li class="flex items-start gap-2">
             <Icon name="email" class="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
-            <div>
+            <div class="min-w-0 wrap-anywhere">
               <span class="block font-medium text-white/90">{isEnglish ? EN_COPY.footer.email : "電子信箱"}</span>
               <a
                 href={`mailto:${profile.email}`}
@@ -154,7 +154,7 @@ const SOCIAL_LINKS = [
           </li>
           <li class="flex items-start gap-2">
             <Icon name="phone" class="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
-            <div>
+            <div class="min-w-0 wrap-anywhere">
               <span class="block font-medium text-white/90">{isEnglish ? EN_COPY.footer.phone : "聯絡電話"}</span>
               <a href={getPhoneHref(profile.phone)} class="transition-colors duration-200 hover:text-accent-light">
                 {formatPhoneForDisplay(profile.phone)}

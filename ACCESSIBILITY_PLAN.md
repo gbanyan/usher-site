@@ -1,5 +1,7 @@
 # Accessibility & UX Improvement Plan
 
+> **Historical (Next.js era, before the 2026-10 Astro migration).** File names (`*.tsx`) and colours below are out of date. Current accessibility work and its review record: `docs/superpowers/plans/2026-12-02-modern-web-pass.md`; static checks: `npm run check:a11y`.
+
 ## 1. Executive Summary
 This report outlines the findings from an accessibility audit of the Usher Syndrome Association website and proposes a detailed plan to enhance UX and compliance with WCAG 2.1 AA standards. The primary focus is on color contrast, semantic HTML, and keyboard navigation optimization for visually impaired users.
 

@@ -32,12 +32,12 @@ function getExtensionLabel(filename: string): string {
           <li>
             <a
               href={getAttachmentDownloadUrl(articleSlug, attachment.id, attachment.original_filename)}
-              class="group flex items-start justify-between gap-4 rounded-xl border border-white/15 bg-white/5 px-4 py-4 transition-colors hover:border-accent/70 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              class="group flex items-start justify-between gap-4 rounded-xl border border-white/15 bg-white/5 px-4 py-4 transition-colors hover:border-accent/70 hover:bg-white/10"
               download
               aria-label={`下載附件：${attachment.original_filename}`}
             >
               <div class="flex min-w-0 flex-1 items-start gap-3">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-primary/60 text-[11px] font-semibold text-accent">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-primary/60 text-[0.6875rem] font-semibold text-accent">
                   {getExtensionLabel(attachment.original_filename)}
                 </span>
 

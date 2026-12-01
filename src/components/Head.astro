@@ -16,6 +16,9 @@ const imageUrl = absoluteUrl(meta.image);
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#1a1a37" />
+<meta name="text-scale" content="scale" />
 <title>{fullTitle}</title>
 <meta name="description" content={meta.description} />
 {meta.keywords && <meta name="keywords" content={meta.keywords} />}
@@ -29,9 +32,8 @@ const imageUrl = absoluteUrl(meta.image);
     </>
   )
 }
-<link rel="icon" href="/favicon.ico" />
-<link rel="shortcut icon" href="/favicon.ico" />
-<link rel="apple-touch-icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="geo.region" content="TW" />
 <meta name="geo.placename" content="Taiwan" />
 

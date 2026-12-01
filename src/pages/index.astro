@@ -142,6 +142,13 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
                     </li>
                   ))}
                 </ul>
+                <a
+                  href={list.href}
+                  class="mt-6 inline-block rounded-lg border border-accent px-4 py-1.5 text-sm font-medium text-accent transition-colors duration-200 hover:bg-accent hover:text-primary-dark sm:hidden"
+                  aria-label={`查看更多${list.title}列表`}
+                >
+                  查看更多
+                </a>
               </section>
             )}
           </section>
@@ -155,7 +162,7 @@ const documentaryBg = (await optimizeImage(DOCUMENTARY.bgImage, { widths: [1920]
         <h2 id="cta-heading" class="mt-3 text-heading-2">歡迎任何形式的支援與贊助</h2>
         <a
           href="/contact"
-          class="mt-8 inline-flex items-center justify-center rounded-lg bg-primary-dark px-8 py-3 font-semibold text-white transition-colors duration-200 hover:bg-primary focus-visible:ring-2 focus-visible:ring-primary-dark focus-visible:ring-offset-2 focus-visible:ring-offset-accent"
+          class="mt-8 inline-flex items-center justify-center rounded-lg bg-primary-dark px-8 py-3 font-semibold text-white transition-colors duration-200 hover:bg-primary focus-on-accent"
           aria-label="聯繫我們取得支援與贊助資訊"
         >
           聯繫我們

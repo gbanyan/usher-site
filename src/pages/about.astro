@@ -72,12 +72,12 @@ const DOWNLOAD_BTN = "inline-flex items-center rounded-md border border-white/20
             <caption class="sr-only">協會合法設立與治理文件清單</caption>
             <thead class="bg-primary-dark/70">
               <tr>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-200">文件</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-200">用途</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-200">版本</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-200">最近更新</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-200">檔案雜湊</th>
-                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-200">下載</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-200">文件</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-200">用途</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-200">版本</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-200">最近更新</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-gray-200">檔案雜湊</th>
+                <th scope="col" class="px-4 py-3 text-right text-xs font-semibold text-gray-200">下載</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-white/10">
@@ -139,7 +139,7 @@ const DOWNLOAD_BTN = "inline-flex items-center rounded-md border border-white/20
                   {row.hash && (
                     <div>
                       <dt class="sr-only">檔案雜湊</dt>
-                      <dd class="font-mono text-xs text-gray-400">{row.hash}</dd>
+                      <dd class="font-mono text-xs break-all text-gray-400">{row.hash}</dd>
                     </div>
                   )}
                 </dl>

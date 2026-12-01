@@ -78,6 +78,39 @@ Not deleted (false positives / not ours): `apex-redirect/worker.js` (wrangler en
 5. CMS API reachable (`curl -sf https://member.usher.org.tw/api/v1/organization-profile`).
 6. Merge to main = production deploy; `gh run watch`; check live: new markup marker (e.g. `closedby`), search works, `/blog` → `/news` 308. Rollback: `npx wrangler rollback`.
 
-## Review log
+## Review log (round 1, 2026-12-02)
 
-(filled after review)
+Reviewers: Fable (claude-fable-5-2, measured with playwright-cli on the existing dist), Codex gpt-6.2-astra (effort high, read-only), agy Gemini 4 Carbon (High). Reports: scratchpad `review1/`.
+
+### Corrections accepted (plan was wrong)
+- **Item 3 focus-ring finding is false** (Fable measured, Codex checked compiled CSS): the unlayered `:focus-visible` outline in `global.css:53` beats layered `focus-visible:outline-none`. Downgraded to dead-class cleanup. The real forced-colours bug is the search option selected by colour only (`SearchDialog.astro:83-86`), and the hero dots drawn as backgrounds.
+- **Item 2 `h-*` → `min-h-*` would collapse the hero** (track measured 195px): children use `h-full`. Use a grid recipe that keeps today's 550/650/800px at default text and reserves room for the controls. `h-9`/`h-14` are already rem; the clamps already have rem bounds (Low).
+- **`text-scale` meta would ship a broken header**: at root 24px the sticky header is 397px tall (logo wraps); at 32px the header row is 475px in a 375px viewport. Header reflow is now a prerequisite; the meta ships only if the header passes.
+- **Focus restore must stay**: WebKit pointer-open then Esc leaves focus on BODY (Safari does not focus clicked buttons). Pass the trigger in the `open-search` event detail.
+- `enterkeyhint="search"` mislabels Enter (it navigates to the active option) → `enterkeyhint="go"`.
+- Scroll containment must also go on the real scroller (`SearchDialog.astro:45`).
+
+### Dropped
+- `accent-color` (no control it affects). ScrollToTop IntersectionObserver (no gain). Speculation rules (2 of 3 reviewers: no measured benefit; complicates a future CSP). Deleting `ACCESSIBILITY_PLAN.md` (linked from README/CONTRIBUTING) → add a dated "historical" note instead. Removing the dialog footer ⌘K/ESC hints is accepted; the 中文分詞 tip stays.
+
+### Added to scope (verified in source)
+- **Header reflow at large text** (logo/actions wrap; drawer `max-block-size` from `100dvh`; breakpoint script `1024px` → `64rem` to match `lg:`).
+- **Carousel**: play/pause first in DOM order (controls are absolutely positioned, so visual position is unchanged); pause on mouse hover; any focus entering the slider pauses until explicit restart; drop the contradictory `aria-pressed` (label already says play/pause); announce user-initiated slide changes through a dedicated sr-only polite status instead of `aria-live` on the track; `overscroll-behavior-x: contain` on the track; ResizeObserver realigns only on width change; forced-colours borders on dots. Autoplay stays on by default (content decision for the user).
+- **Header**: static name on the icon-only menu toggle; hover-then-click pins the dropdown open; the 150 ms hover-out timer never hides a dropdown holding focus; document-level Esc closes a hover-opened dropdown (WCAG 1.4.13); drawer: no focus on open, close on focus leaving the header, close on outside click, close after an `/en#…` link; `role="group"`/`aria-label` removed from submenu `<ul>`s; `aria-current="page"` only on exact matches (ancestors get the visual cue only); `lang`/`hreflang` on the language switch.
+- **Search**: forced-colours outline on the selected option; result titles wrap (2 lines) instead of `truncate`; "搜尋中…" shown only if a search takes >400 ms (no live-region chatter per keystroke); count says how many of the total are shown; dialog height capped by `100dvh` (landscape / large text); SearchDialog not mounted on `/en` (no trigger there); `/contact` added to the Pagefind index (`data-pagefind-body`).
+- **Sticky header offset**: `scroll-padding-top` on `html` so anchors and backwards Tab don't land under the header.
+- **Language of parts on /en**: Chinese story cards and address get `lang="zh-TW"`; ArticleCard's 「發佈日期」 label and ScrollToTop's label follow the page locale.
+- **Small**: `scope="col"` on `<th>` (about, document detail); `text-[11px]` → rem; `DocumentList` mobile buttons `flex-wrap`; homepage「查看更多」 also shown below each list on small screens; footer 「研究資源」 → `/research` (redirects to `/document`, duplicate) replaced by 「建議與指引」 `/guides`; skip-link `aria-label` removal raised to High (label-in-name on the first focusable of every page).
+- **Docs**: record the browser-support policy in CLAUDE.md.
+- **Gates**: WebKit pointer-open focus; forced `closedby` fallback branch; axe-core via Playwright if it runs cleanly; real iOS VoiceOver / text zoom and Windows High Contrast remain manual checks for the user (cannot be automated here).
+
+### Implementation verification (round 1)
+- Default text size, Chromium: header 68/80px, hero 550/800px, page header 300/400px, no horizontal scroll at 375/1440 — identical to the pre-change build.
+- 200% text (root 32px proxy), Chromium and WebKit, 320 and 375px, on /, /about, /news and the longest notice: no horizontal scroll (before: 475px at 375), page headers contain their text, hero CTA clear of the controls; the header row stops being sticky when it takes more than a quarter of the viewport (before: a 529px sticky header).
+- Search dialog, both engines: close button, Esc, backdrop tap, tap inside stays open; focus returns to the search button (WebKit pointer-open included); fallback path forced in Chromium (`closedBy` deleted): backdrop closes, inside click and drag-out stay open; /contact is found by search.
+- Header, both engines: keyboard open, Tab out closes, hover opens, click pins, Esc closes; no `aria-haspopup`; `aria-current` only on the exact page. Landscape 667×375 drawer scrolls to its last item; Esc returns focus to the toggle.
+- Carousel: focus entering stops rotation (toggle reads 播放輪播), Next announces 「第 2 / 3 張：…」, Pause is the first control.
+- `npm test`, `npm run lint` (astro check + ESLint), `check:a11y`, `check:content`, `check:assets`: pass.
+
+### Not code (reported to the user)
+- `/notice/20240111-first-committee` links `/files/第一屆第一次會員代表大會議程檔案.zip`, which does not exist; fix in the CMS.

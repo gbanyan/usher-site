@@ -217,6 +217,10 @@ article URLs anywhere else (use `sectionOf` / `canonicalPath`). The homepage
 - Page slugs updated from underscores to hyphens (e.g., `logo_represent` → `logo-represent`)
 - Research section removed (was all Lorem ipsum placeholder content)
 
+## Browser Support
+
+Use Baseline *widely available* web features freely. Newer features ship only as progressive enhancement with a fallback that keeps the feature usable (for example `closedby` on the search dialog with a scripted light-dismiss fallback). No polyfills. The audience has low vision and hearing loss: test text zoom, forced colours and keyboard paths for any UI change, in Chromium and WebKit.
+
 ## Common Mistakes to Avoid
 
 - Don't change the Laravel API port — it's 8001, not 8000

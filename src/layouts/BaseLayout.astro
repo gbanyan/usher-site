@@ -31,23 +31,19 @@ const extraJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     {extraJsonLd.length > 0 && <JsonLd data={extraJsonLd} />}
   </head>
   <body class="min-h-screen bg-primary-dark font-sans text-white antialiased">
-    <a
-      href="#main-content"
-      class="skip-to-content"
-      aria-label="Skip navigation and go to main content / 跳過導覽，直接前往主要內容"
-    >
+    <a href="#main-content" class="skip-to-content">
       <span class="locale-zh">跳至主要內容</span>
       <span class="locale-en">Skip to main content</span>
     </a>
 
     <Header lang={lang} routePath={routePath} />
 
-    <main id="main-content" class="relative w-full" tabindex="-1" role="main">
+    <main id="main-content" class="relative w-full" tabindex="-1">
       <slot />
     </main>
 
     <Footer lang={lang} profile={profile} />
-    <SearchDialog />
-    <ScrollToTop />
+    {lang !== "en" && <SearchDialog />}
+    <ScrollToTop lang={lang} />
   </body>
 </html>
