@@ -29,7 +29,7 @@ export const SNAPSHOT_FILES = {
 } as const;
 
 /** Keep attachment file names stable across operating systems. */
-export function sanitizeFilename(filename: string): string {
+function sanitizeFilename(filename: string): string {
   return String(filename).replace(/[^A-Za-z0-9._-]+/g, "_");
 }
 

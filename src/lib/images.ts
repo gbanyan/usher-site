@@ -18,12 +18,12 @@ import sharp, { type Metadata } from "sharp";
 export const IMAGE_OUTPUT_PREFIX = "/_img/";
 /** Close to next/image's deviceSizes, capped at 1920 for this site. */
 export const DEFAULT_WIDTHS = [384, 640, 750, 828, 1080, 1200, 1920];
-export const IMAGE_QUALITY = 75;
+const IMAGE_QUALITY = 75;
 /** Remote (CMS) download limits; exceeding any of them fails the build. */
-export const MAX_REMOTE_BYTES = 25 * 1024 * 1024;
-export const REMOTE_FETCH_TIMEOUT_MS = 30_000;
+const MAX_REMOTE_BYTES = 25 * 1024 * 1024;
+const REMOTE_FETCH_TIMEOUT_MS = 30_000;
 /** Decompression-bomb guard passed to sharp (100 megapixels). */
-export const MAX_INPUT_PIXELS = 100_000_000;
+const MAX_INPUT_PIXELS = 100_000_000;
 export const IMAGE_CACHE_DIR = path.join(process.cwd(), "node_modules", ".cache", "usher-images");
 
 const LOCAL_PREFIXES = ["/images/", "/uploads/", "/attachment/", "/attachments/"];
@@ -168,7 +168,7 @@ export function createImageOptimizer({
       try {
         buffer = await readFile(file);
       } catch (error) {
-        throw new Error(`[images] cannot read local image ${url} (${file}): ${(error as Error).message}`);
+        throw new Error(`[images] cannot read local image ${url} (${file}): ${(error as Error).message}`, { cause: error });
       }
     } else {
       buffer = await download(url);
@@ -177,7 +177,7 @@ export function createImageOptimizer({
     try {
       meta = await sharp(buffer, SHARP_INPUT).metadata();
     } catch (error) {
-      throw new Error(`[images] cannot decode ${url}: ${(error as Error).message}`);
+      throw new Error(`[images] cannot decode ${url}: ${(error as Error).message}`, { cause: error });
     }
     if (!meta.width || !meta.height) throw new Error(`[images] ${url} has no dimensions`);
     // EXIF orientations 5-8 rotate by 90 degrees; variants are auto-oriented.

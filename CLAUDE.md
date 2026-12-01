@@ -89,7 +89,7 @@ Two image sources:
 2. **Admin-uploaded images** (via Laravel admin panel): stored in Laravel `storage/app/public/articles/`
    - API returns full URLs like `http://localhost:8001/storage/articles/images/...`
    - Production: `https://member.usher.org.tw/storage/articles/images/...`
-   - Remote images are plain `<img>` tags; no image optimiser configuration is needed
+   - `ResponsiveImage.astro` (`src/lib/images.ts`) downloads local and CMS raster images at build time and emits WebP variants under `/_img/` with `srcset`; a failed download fails the build
 
 **Case sensitivity**: macOS is case-insensitive; Cloudflare (Linux) is case-sensitive. Watch for case mismatches in image filenames (e.g., `Logo_long.png` vs `logo_long.png`).
 
@@ -181,11 +181,11 @@ All five article detail routes (`/blog`, `/notice`, `/story`, `/guides`, `/relat
 ## Theme Colors
 
 Defined in `src/styles/global.css` via `@theme inline`:
-- `primary`: #1e3a5f (deep navy)
-- `primary-light`: #2a5a8f
-- `primary-dark`: #0f2440
-- `accent`: #e8913a (orange)
-- `accent-light`: #f0a85c
+- `primary`: #1a1a37 (deep navy)
+- `primary-light`: #2c2c54
+- `primary-dark`: #0d0d1f (page background; the site is dark-only)
+- `accent`: #ec9b05 (orange)
+- `accent-light`: #ffb84d
 - `surface`: #f8f9fa
 - `surface-dark`: #e9ecef
 

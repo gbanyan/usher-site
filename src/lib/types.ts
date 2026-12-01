@@ -58,28 +58,6 @@ export interface Page {
   children: Page[];
 }
 
-export interface PaginationMeta {
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
-  from: number | null;
-  to: number | null;
-}
-
-export interface PaginationLinks {
-  first: string | null;
-  last: string | null;
-  prev: string | null;
-  next: string | null;
-}
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  meta: PaginationMeta;
-  links: PaginationLinks;
-}
-
 export interface ArticleDetailResponse {
   data: Article;
   related: ArticleSummary[];
@@ -174,10 +152,3 @@ export interface PublicDocumentDetailResponse {
 }
 
 export type ContentType = "blog" | "notice" | "document" | "related_news";
-
-export const CONTENT_TYPE_LABELS: Record<ContentType, string> = {
-  blog: "部落格",
-  notice: "事務公告",
-  document: "協會文件",
-  related_news: "相關報導",
-};

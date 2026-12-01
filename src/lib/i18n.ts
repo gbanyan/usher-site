@@ -137,12 +137,3 @@ export const EN_COPY = {
     hero: "Homepage hero carousel",
   },
 } as const;
-
-export const EN_SECTION_LABELS = {
-  blog: "Blog",
-  notice: "Announcements",
-  document: "Documents",
-  related_news: "News",
-  story: "Stories",
-  guides: "Guides",
-} as const;

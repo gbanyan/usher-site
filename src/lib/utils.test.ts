@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  cn,
   formatDate,
   formatFileSize,
   getEmbeddableYouTubeId,
@@ -52,12 +51,6 @@ describe("stripMarkdown", () => {
 
   it("returns an empty string for empty input", () => {
     expect(stripMarkdown("")).toBe("");
-  });
-});
-
-describe("cn", () => {
-  it("merges and dedupes Tailwind classes", () => {
-    expect(cn("px-2", "px-4 text-white")).toBe("px-4 text-white");
   });
 });
 

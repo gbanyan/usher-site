@@ -21,7 +21,7 @@ export function getCmsApiUrl(env: Record<string, string | undefined> = process.e
 }
 
 /** Requested page size; the CMS may cap it lower (production: 50). getAll follows meta.last_page. */
-export const CMS_PAGE_SIZE = 100;
+const CMS_PAGE_SIZE = 100;
 const FETCH_TIMEOUT_MS = 20_000;
 
 interface PaginatedPage<T> {

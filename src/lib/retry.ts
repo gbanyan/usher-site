@@ -15,17 +15,17 @@ export class HttpStatusError extends Error {
   }
 }
 
-export const DEFAULT_RETRY_DELAYS_MS = [1_000, 3_000]; // 3 attempts total
-export const MAX_RETRY_AFTER_MS = 10_000;
+const DEFAULT_RETRY_DELAYS_MS = [1_000, 3_000]; // 3 attempts total
+const MAX_RETRY_AFTER_MS = 10_000;
 
 // Overridable (comma-separated ms) so tests do not wait on real backoff.
-export function getRetryDelays(): number[] {
+function getRetryDelays(): number[] {
   const raw = process.env.CMS_FETCH_RETRY_DELAYS_MS;
   if (!raw) return DEFAULT_RETRY_DELAYS_MS;
   return raw.split(",").map((n) => Math.max(0, Number(n) || 0));
 }
 
-export function isTransient(error: unknown): boolean {
+function isTransient(error: unknown): boolean {
   if (error instanceof HttpStatusError) {
     return error.status === 429 || error.status >= 500;
   }
@@ -33,7 +33,7 @@ export function isTransient(error: unknown): boolean {
 }
 
 /** Parse a Retry-After header given in seconds; capped, null if absent/invalid. */
-export function parseRetryAfterMs(value: string | null | undefined): number | null {
+function parseRetryAfterMs(value: string | null | undefined): number | null {
   if (!value || !/^\s*\d+(\.\d+)?\s*$/.test(value)) return null;
   return Math.min(Math.round(Number(value) * 1000), MAX_RETRY_AFTER_MS);
 }
