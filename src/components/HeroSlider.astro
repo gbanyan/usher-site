@@ -115,7 +115,7 @@ const titleClass = "text-display text-white";
           role="group"
           aria-roledescription={labels.slide}
           aria-label={`${index + 1} / ${slides.length}`}
-          class="relative grid w-full shrink-0 snap-start"
+          class="relative grid w-full min-w-0 shrink-0 snap-start"
         >
           <div class="absolute inset-0 z-0">
             <ResponsiveImage
@@ -161,6 +161,7 @@ const titleClass = "text-display text-white";
   /* Keep slide content clear of the control bar, which sits 5-6rem above the
      bottom and grows (wraps) with large text; script measures it. */
   .hero-content {
+    min-width: 0;
     padding-bottom: calc(var(--hero-controls, 2.75rem) + 6.5rem);
   }
   @media (min-width: 40rem) {
@@ -243,6 +244,8 @@ const titleClass = "text-display text-white";
     let hovering = false;
     let touching = false;
     let announce = false; // the next slide change came from the user
+    let scripted = false; // a goTo() smooth scroll is still travelling
+    let pointerOnToggle = false; // the toggle is being pressed by a pointer
     let timer: number | undefined;
 
     controls.hidden = false;
@@ -256,6 +259,9 @@ const titleClass = "text-display text-white";
     const goTo = (index: number, byUser = false) => {
       target = wrap(index);
       announce = byUser;
+      // A smooth scroll across several slides passes through the ones between;
+      // until it lands, those are not manual scrolls.
+      scripted = target !== current;
       track.scrollTo({ left: target * track.clientWidth, behavior: motion.matches ? "auto" : "smooth" });
     };
 
@@ -312,7 +318,10 @@ const titleClass = "text-display text-white";
           if (index === current) return;
           current = index;
           render();
-          if (index !== target) {
+          if (scripted) {
+            if (index !== target) return; // passing through on the way
+            scripted = false;
+          } else if (index !== target) {
             // Manual scroll (touch, trackpad, keyboard): restart a full interval.
             target = index;
             announce = true;
@@ -326,8 +335,15 @@ const titleClass = "text-display text-white";
 
     const startTouch = () => {
       touching = true;
+      scripted = false;
       schedule();
     };
+    // Any direct scroll input takes over from a scripted scroll.
+    const takeOver = () => {
+      scripted = false;
+    };
+    track.addEventListener("wheel", takeOver, { passive: true });
+    track.addEventListener("keydown", takeOver);
     const endTouch = () => {
       touching = false;
     };
@@ -352,7 +368,15 @@ const titleClass = "text-display text-white";
         schedule();
       })
     );
+    // A pointer press focuses the toggle before its click; the click decides.
+    toggle.addEventListener("pointerdown", () => {
+      pointerOnToggle = true;
+    });
+    toggle.addEventListener("pointercancel", () => {
+      pointerOnToggle = false;
+    });
     toggle.addEventListener("click", () => {
+      pointerOnToggle = false;
       if (motion.matches) return;
       paused = !paused;
       renderToggle();
@@ -365,8 +389,11 @@ const titleClass = "text-display text-white";
 
     // Focus entering the slider stops rotation until the user restarts it
     // with the play button; a mouse hovering over it pauses it meanwhile.
-    root.addEventListener("focusin", () => {
-      if (paused || motion.matches) return;
+    root.addEventListener("focusin", (event) => {
+      if (paused || motion.matches || pointerOnToggle) return;
+      // Moving within the slider (after the user restarted rotation) keeps it running.
+      const from = event.relatedTarget;
+      if (from instanceof Node && root.contains(from)) return;
       paused = true;
       renderToggle();
       schedule();

@@ -112,5 +112,17 @@ Reviewers: Fable (claude-fable-5-2, measured with playwright-cli on the existing
 - Carousel: focus entering stops rotation (toggle reads 播放輪播), Next announces 「第 2 / 3 張：…」, Pause is the first control.
 - `npm test`, `npm run lint` (astro check + ESLint), `check:a11y`, `check:content`, `check:assets`: pass.
 
+## Review log (round 2, implemented diff)
+
+Reviewers: Codex gpt-6.2-astra (high) and agy Gemini 4 Carbon (High), on `git diff main...HEAD`. All findings verified and fixed:
+- Carousel: the first pointer click on Pause was undone (focus-in paused, then the click toggled back) → the click decides when the toggle is pressed by a pointer; focus moving within the slider after a restart no longer re-pauses.
+- Carousel: a smooth multi-slide scroll (autoplay 3 → 1) was taken for a manual swipe midway, rewriting `target` and announcing twice → scripted scrolls are tracked until they land; wheel/touch/keys take over.
+- Search: the status region was `hidden` and unhidden in the same frame as its message (VoiceOver can drop it) → it stays in the tree, visually hidden when empty; per-search "searching" timer cleared in `finally`, so a load failure keeps its message; focus falls back to the search button when the opener was hidden meanwhile.
+- Header: a non-sticky (tall) header kept its `100dvh` cap → removed when static; `scroll-padding-top` follows the measured header height.
+- Overflow at large text on routes not covered in round 1 (/contact, /en, /faq, documents, articles): `min-w-0` on grid/flex items, `overflow-wrap: anywhere` for e-mail links and prose links, `break-word` on display headings, `break-all` on hashes. Page header vertical padding reduced on mobile.
+- `lang="zh-TW"` on the Chinese address and name in the /en footer; transparent border on the back-to-top button for forced colours. (The ArticleCard 「發佈日期」 label is unchanged; on /en it sits inside a `lang="zh-TW"` list.)
+
+Verification after round 2: every built page (51) at 24 px and 32 px root on 320 and 375 px: no horizontal scroll except 6 pages at 32 px root on 320 px (beyond the WCAG 200 % / 320 px criteria), ≤30 px, all inside CMS article content (lists, blockquotes, attachment names) or one English heading. Default sizes unchanged. Behaviour suite and the round-2 regressions pass identically in Chromium and WebKit; forced `closedby` fallback passes. All npm gates pass.
+
 ### Not code (reported to the user)
 - `/notice/20240111-first-committee` links `/files/第一屆第一次會員代表大會議程檔案.zip`, which does not exist; fix in the CMS.

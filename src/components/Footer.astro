@@ -129,7 +129,7 @@ const SOCIAL_LINKS = [
             <Icon name="address" class="mt-0.5 h-4 w-4 shrink-0 text-white/60" />
             <div class="min-w-0 wrap-anywhere">
               <span class="block font-medium text-white/90">{isEnglish ? EN_COPY.footer.address : "地址"}</span>
-              <span class="whitespace-pre-line">{profile.address}</span>
+              <span class="whitespace-pre-line" lang={isEnglish ? "zh-TW" : undefined}>{profile.address}</span>
             </div>
           </li>
           <li class="flex items-start gap-2">
@@ -166,7 +166,7 @@ const SOCIAL_LINKS = [
     </div>
 
     <div class="mt-10 border-t border-white/10 pt-6 text-center">
-      <p class="text-sm text-white/50">&copy; {currentYear} {profile.name}</p>
+      <p class="text-sm text-white/50">&copy; {currentYear} <span lang={isEnglish ? "zh-TW" : undefined}>{profile.name}</span></p>
     </div>
   </div>
 </footer>

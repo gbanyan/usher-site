@@ -68,8 +68,8 @@ const ICON = "mt-0.5 h-5 w-5 shrink-0 text-accent";
       )
     }
 
-    <div class="grid gap-8 sm:grid-cols-2">
-      <div class="rounded-xl border border-white/20 bg-primary/60 p-6">
+    <div class="grid gap-8 sm:grid-cols-2 [&>*]:min-w-0">
+      <div class="rounded-xl border border-white/20 bg-primary/60 p-6 wrap-anywhere">
         <h2 class="mb-6 text-xl font-semibold text-white">協會資訊</h2>
         <dl class="space-y-5">
           <div class="flex items-start gap-3">
@@ -150,7 +150,7 @@ const ICON = "mt-0.5 h-5 w-5 shrink-0 text-accent";
         </div>
       </div>
 
-      <div class="rounded-xl border border-white/20 bg-primary/60 p-6">
+      <div class="rounded-xl border border-white/20 bg-primary/60 p-6 wrap-anywhere">
         <h2 class="mb-6 text-xl font-semibold text-white">社群連結</h2>
         <ul class="space-y-4">
           {

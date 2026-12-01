@@ -98,11 +98,18 @@ html:not([lang="en"]) .locale-en {
   p {
     text-wrap: pretty;
   }
+  /* E-mail addresses have no break points; let them wrap at large text sizes.
+     "anywhere" (unlike "break-word") also lowers the min-content width, so
+     flex and grid items shrink instead of overflowing. */
+  a[href^="mailto:"] {
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Typography utilities */
 @layer utilities {
   .text-display {
+    overflow-wrap: break-word;
     font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.75rem);
     font-weight: 600;
     line-height: 1.1;
@@ -111,6 +118,7 @@ html:not([lang="en"]) .locale-en {
     text-wrap-style: balance;
   }
   .text-heading-1 {
+    overflow-wrap: break-word;
     font-size: clamp(1.875rem, 1.25rem + 2.25vw, 3rem);
     font-weight: 600;
     text-wrap-style: balance;
@@ -148,6 +156,10 @@ html:not([lang="en"]) .locale-en {
     --tw-prose-headings: rgb(255 255 255);
     --tw-prose-links: var(--color-accent);
     --tw-prose-quotes: var(--color-accent-light);
+  }
+  /* Long URLs and e-mail addresses in CMS content must wrap at large text sizes. */
+  .prose-dark a {
+    overflow-wrap: anywhere;
   }
 }
 

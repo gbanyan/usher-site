@@ -81,7 +81,7 @@ const navActions = [
         <div id="search-results-heading" class="px-3 py-1.5 text-xs font-medium text-white/50">搜尋結果</div>
       </div>
     </div>
-    <div id="search-status" role="status" aria-live="polite" class="py-8 text-center text-sm text-white/60" hidden></div>
+    <div id="search-status" role="status" aria-live="polite" class="sr-only"></div>
   </div>
 
   <p class="shrink-0 border-t border-white/10 px-5 py-3 text-xs text-white/70">以空格分隔詞彙可提升中文搜尋</p>
@@ -191,12 +191,14 @@ const navActions = [
   }
 
   const STATUS_VISIBLE = ["py-8", "text-center", "text-sm", "text-white/60"];
-  // `announceOnly` keeps the live region in the layout (so AT announces it)
-  // but visually hidden, e.g. for the result count above a visible list.
+  // The live region always stays in the accessibility tree (never hidden), so
+  // a message is announced even when it arrives in the same frame it appears.
+  // `announceOnly` keeps it visually hidden, e.g. for the result count above a
+  // visible list.
   function showStatus(text: string | null, announceOnly = false) {
-    status.hidden = text === null;
-    status.classList.toggle("sr-only", announceOnly);
-    for (const c of STATUS_VISIBLE) status.classList.toggle(c, !announceOnly);
+    const visible = text !== null && !announceOnly;
+    status.classList.toggle("sr-only", !visible);
+    for (const c of STATUS_VISIBLE) status.classList.toggle(c, visible);
     status.textContent = text ?? "";
   }
 
@@ -245,12 +247,7 @@ const navActions = [
     });
   }
 
-  // "Searching…" appears only when a search is slow, so the live region does
-  // not announce it on every keystroke.
-  let pendingTimer: ReturnType<typeof setTimeout> | undefined;
-
   async function runSearch() {
-    clearTimeout(pendingTimer);
     const query = input.value.trim();
     if (!query) {
       showNav();
@@ -261,7 +258,9 @@ const navActions = [
     resultsGroup.hidden = true;
     setActive(-1);
     showStatus(null);
-    pendingTimer = setTimeout(() => {
+    // "Searching…" appears only when a search is slow, so the live region does
+    // not announce it on every keystroke.
+    const pending = setTimeout(() => {
       if (token === searchToken) showStatus("搜尋中…");
     }, 400);
 
@@ -278,7 +277,7 @@ const navActions = [
       if (found === null || token !== searchToken) return;
       const items = await Promise.all(found.results.slice(0, MAX_RESULTS).map((r) => r.data()));
       if (token !== searchToken) return;
-      clearTimeout(pendingTimer);
+      clearTimeout(pending);
 
       if (items.length === 0) {
         showStatus("找不到結果");
@@ -294,8 +293,10 @@ const navActions = [
       setActive(0);
     } catch (error) {
       console.error("Search failed:", error);
-      clearTimeout(pendingTimer);
+      clearTimeout(pending);
       if (token === searchToken) showStatus("搜尋暫時無法使用");
+    } finally {
+      clearTimeout(pending);
     }
   }
 
@@ -317,11 +318,15 @@ const navActions = [
 
   dialog.addEventListener("close", () => {
     searchToken++;
-    clearTimeout(pendingTimer);
     input.value = "";
     const target = opener;
     opener = null;
-    if (target && target.isConnected && target !== document.body) target.focus();
+    // The opener may have been hidden meanwhile (a submenu link closes when
+    // focus moves into the dialog); fall back to the visible search button.
+    const visible = (el: HTMLElement | null) => Boolean(el?.isConnected && el.getClientRects().length > 0);
+    const fallback = document.querySelector<HTMLElement>("[data-search-open]");
+    if (target && target !== document.body && visible(target)) target.focus();
+    else if (visible(fallback)) fallback!.focus();
     else input.blur();
   });
 

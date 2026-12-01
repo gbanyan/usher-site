@@ -286,6 +286,7 @@ const activeCue = "text-accent underline decoration-2 underline-offset-[0.4em]";
 <style>
   .static-header {
     position: relative;
+    max-height: none;
   }
   /* Keyboard shortcut hints mean nothing on touch-only devices. */
   @media (pointer: coarse) {
@@ -432,7 +433,11 @@ const activeCue = "text-accent underline decoration-2 underline-offset-[0.4em]";
   const headerRow = header?.firstElementChild as HTMLElement | null;
   if (header && headerRow) {
     const updateSticky = () => {
-      header.classList.toggle("static-header", headerRow.offsetHeight > window.innerHeight * 0.25);
+      const isStatic = headerRow.offsetHeight > window.innerHeight * 0.25;
+      header.classList.toggle("static-header", isStatic);
+      // Anchors and focused elements must clear the sticky header, whose
+      // height changes with wrapping; the CSS 5rem is the no-script default.
+      document.documentElement.style.scrollPaddingTop = isStatic ? "0px" : `${headerRow.offsetHeight + 8}px`;
     };
     new ResizeObserver(updateSticky).observe(headerRow);
     window.addEventListener("resize", updateSticky, { passive: true });
