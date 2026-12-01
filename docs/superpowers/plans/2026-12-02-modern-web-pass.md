@@ -125,5 +125,19 @@ Reviewers: Codex gpt-6.2-astra (high) and agy Gemini 4 Carbon (High), on `git di
 Verification after round 2: every built page (51) at 24 px and 32 px root on 320 and 375 px: no horizontal scroll except 6 pages at 32 px root on 320 px (beyond the WCAG 200 % / 320 px criteria), ≤30 px, all inside CMS article content (lists, blockquotes, attachment names) or one English heading. Default sizes unchanged. Behaviour suite and the round-2 regressions pass identically in Chromium and WebKit. The `closedby` fallback, isolated (IDL property deleted and attribute removed), passes with touch taps on emulated iPhone 15 (WebKit) and Android (Chromium): backdrop tap closes, tap inside stays open. 360 px: all 51 pages clean at 24 and 32 px root. All npm gates pass.
 - After deploy: the /contact 社群連結 card is excluded from Pagefind (`data-pagefind-ignore`), so site search does not surface the LINE invite (memory: keep its current visibility); 捐款/地址 still find /contact.
 
+## Lighthouse (production, 2026-12-02, after deploy)
+
+| Page | Perf | A11y | BP | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| / mobile | 99 | 100 | 96 | 100 | 1.9 s | 10 ms | 0 |
+| / desktop | 100 | 100 | 96 | 100 | 0.6 s | 0 ms | 0 |
+| /about mobile | 100 | 99 | 96 | 100 | 1.6 s | 0 ms | 0 |
+| /news mobile | 99 | 99 | 96 | 100 | 1.9 s | 0 ms | 0 |
+| article mobile | 100 | 99 | 96 | 100 | 1.6 s | 0 ms | 0 |
+| article desktop | 100 | 99 | 96 | 100 | 0.6 s | 0 ms | 0 |
+| /en mobile | 100 | 100 | 96 | 100 | 1.8 s | 0 ms | 0 |
+
+Follow-up fixes: attachment links take their accessible name from their visible content (label-in-name); listing-page cards use h2 under the page h1 (heading order); card image `sizes` match the ~350 px desktop column. Not changed: Best Practices 96 is the Cloudflare Web Analytics beacon failing to load from the audit machine's network; the render-blocking stylesheet (12 KB compressed, est. 90–140 ms on mobile) is kept external for caching; heading-order on /about and some articles comes from CMS Markdown (an h4 or h3 straight after the page h1) and is a content fix.
+
 ### Not code (reported to the user)
 - `/notice/20240111-first-committee` links `/files/第一屆第一次會員代表大會議程檔案.zip`, which does not exist; fix in the CMS.
