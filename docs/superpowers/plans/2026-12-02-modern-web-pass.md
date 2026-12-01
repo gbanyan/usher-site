@@ -1,0 +1,83 @@
+# Modern web guidance pass — plan (2026-12-02)
+
+Branch: `chore/modern-web-pass`. Status: draft for review (Fable, Codex gpt-6.2-astra, agy Gemini 4 Carbon).
+
+## Context
+
+- Audience: people with Usher syndrome (progressive vision **and** hearing loss). Low vision, heavy zoom / OS text scaling, screen readers (iOS VoiceOver dominant), Windows High Contrast. Accessibility outranks visual novelty.
+- Site: Astro 7 static output, dark-only theme, vanilla TS islands, Cloudflare Workers Static Assets. Builds are all-or-nothing from the CMS.
+- Current state is already good: repowise code health 9.1/10; `modern-web-guidance legacy-scan src` found only 3 hits (1 dialog, 2 `Error cause`). This is a ranked list of verified deviations, **not a rewrite**.
+- Browser policy (none documented yet): default to the guidance rule — Baseline *widely available* without fallback; anything newer only as progressive enhancement with the guide's fallback.
+
+## Already done (commit 614e664)
+
+repowise index (`.repowise/`, local only, post-commit hook, MCP for Claude both profiles + Codex). Dead code removed per repowise/knip: `cn()` + `clsx` + `tailwind-merge`, `CONTENT_TYPE_LABELS`, `EN_SECTION_LABELS`, `Paginated*` types, internal exports made private; `{ cause }` in `images.ts` (legacy-scan `js/error-cause`); `@types/hast` declared; `@astrojs/check` → devDependencies; CLAUDE.md theme colours fixed.
+
+Not deleted (false positives / not ours): `apex-redirect/worker.js` (wrangler entry), `scripts/crop-tcu-logo.mjs` (documented tool), `public/attachments/*` (paths derived in `snapshot-layout.ts`; `check:assets` is authoritative and the deploy builds from the live CMS), `public/materiel/`, untracked `public/uploads/*.jpg`.
+
+## Findings and changes (ranked)
+
+### 1. Search dialog — no way to close on touch (High)
+- `src/components/SearchDialog.astro:16` — modal `<dialog>` has only a "ESC 關閉" hint; touch users have no Esc key and backdrop-tap is the only exit. Guides `dialog`, `light-dismiss-a-dialog`.
+- Changes:
+  - Add a visible close button (`<button>` with accessible name 「關閉搜尋」) in the input row.
+  - Add `closedby="any"`; keep the backdrop click handler (`:281`) only when `!('closedBy' in HTMLDialogElement.prototype)` and use the guide's bounding-rect check. (closedby: limited availability, Safari lacks it → fallback required.)
+  - Remove the manual focus restore (`:275`) **only if** browser-native restore covers the Cmd/Ctrl+K path; otherwise keep it (verify in Chromium + WebKit).
+  - Scroll containment CSS: `dialog:modal { overscroll-behavior: contain }` + `dialog::backdrop { overflow: hidden; overscroll-behavior: contain }` (guide `prevent-page-scroll-under-modal-dialog`; progressive enhancement, no html/body lock).
+  - Keyboard hint: show "⌘K" only on Apple platforms, "Ctrl K" elsewhere, and hide the shortcut hints on coarse pointers (`Header.astro:172`, `SearchDialog.astro:77`).
+  - Input: `enterkeyhint="search"` (keep role=combobox and the IME `isComposing` guard).
+- Verify: Playwright Chromium + WebKit at 375px: open via button, close via button, backdrop tap, Esc; focus returns to the search button.
+
+### 2. Text scaling and zoom (High for this audience)
+- Fixed pixel heights around text clip when text is enlarged: `HeroSlider.astro:60` (`h-[550px] sm:h-[650px] lg:h-[800px]`), `PageHeader.astro:33` (`h-[300px] sm:h-[400px]`), search button `h-9` (`Header.astro:157`), search input `h-14`. Guides `respect-os-text-scale`, `typography` (WCAG 1.4.4 / 1.4.10 / 1.4.12).
+  - Change to rem-based `min-h-*` so the box grows with its text; the hero keeps its visual height at default text size.
+- Fluid type in `global.css:94,102,107,117` uses a vw-only middle term (`clamp(2.25rem, 5vw, 3.75rem)`), which does not respond to user text size. Change to `clamp(min, Xrem + Yvw, max)` with max ≤ 2.5× min, keeping today's rendered sizes at 375px and 1440px within a few px.
+- Then add `<meta name="text-scale" content="scale">` in `Head.astro` (Chrome 146+; ignored elsewhere — progressive enhancement). Root font size is not set anywhere (checked), so no double scaling.
+- Verify: Playwright at 320px width and at 200% text (`page.evaluate` root font-size 32px as proxy) on /, /about, /news, an article: no clipped text, no horizontal scroll.
+
+### 3. Forced colors and UA theming (Medium)
+- `Header.astro:157` (search button) and `ArticleAttachments.astro:35` use `focus-visible:outline-none focus-visible:ring-2`. Tailwind rings are box-shadows, which Forced Colors Mode removes → no focus indicator for Windows High Contrast users. Guide `color`. Change: drop `outline-none`/ring and rely on the global `:focus-visible` outline (or an `outline` utility). Also add `@media (forced-colors: active)` keeping `:focus-visible { outline-color: Highlight }`.
+- The site is dark-only but declares no `color-scheme`; scrollbars, form controls and the dialog's UA parts render light. Add `color-scheme: dark` on `:root` and `<meta name="color-scheme" content="dark">`, `accent-color: var(--color-accent)`, `<meta name="theme-color" content="#1a1a37">`. Guide `browser-ui-theming`.
+- Verify: Playwright `forcedColors: 'active'` screenshot + Tab through header; computed `color-scheme`.
+
+### 4. Header navigation semantics (Medium)
+- `Header.astro:97` `aria-haspopup="true"` announces a *menu* on what is a disclosure of links (guide `navbar`: no menu roles / haspopup for site navigation). Remove.
+- `Header.astro:99` and the script rewrite `aria-label` to "X，開啟子選單/關閉子選單" on every toggle. This overrides the visible label and duplicates `aria-expanded`. Remove the dynamic label (desktop and mobile); the visible text + `aria-expanded` carry name and state.
+- Desktop dropdown stays open when keyboard focus tabs out of it. Add `focusout` → close when `relatedTarget` is outside the item (guide `navbar` hover-preview rules).
+- Current page shown by colour only (`text-accent`), WCAG 1.4.1. Add a non-colour cue on `[aria-current="page"]` (underline / left border on mobile), ≥3:1.
+- Mobile drawer (`:224`, `:364`, `:384`): `role="navigation"` on a `div` → use `<nav>`. It is a disclosure panel under a sticky header but behaves like a modal (manual focus trap + `body.style.overflow = hidden`) without making the page inert. Change to a plain disclosure: no focus trap, no body scroll lock; Esc closes and returns focus to the toggle; give the panel `max-block-size: calc(100dvh - header)` + `overflow-y: auto` so every item is reachable in short landscape viewports.
+- Redundant landmark roles: `role="banner"` (`Header.astro:82`), `role="main"` (`BaseLayout.astro:45`), `role="contentinfo"` (Footer) — drop (implicit). `HeroSlider` `role="region"` on `<section aria-label>` — drop (implicit).
+- Out of scope (see below): the guide's single-tree popover/anchor-positioning navbar.
+- Verify: Playwright keyboard walk (Tab/Shift+Tab/Esc) desktop + 375px; WebKit; landscape 667×375 drawer scroll.
+
+### 5. Small items (Low)
+- Skip link `BaseLayout.astro:37`: its bilingual `aria-label` overrides the visible, already-localised text. Remove the `aria-label` (the visible `locale-zh`/`locale-en` span already gives the right name).
+- Hero slides 2..n: add `fetchpriority="low"` alongside `loading="lazy"` (guide `optimize-image-priority`: hidden above-the-fold carousel slides). Slide 1 keeps `fetchpriority="high"`.
+- Hero slide 1 source (`hero-support`) is only 944px wide but is shown at 100vw (up to 1440px+) as the LCP image → upscaled. Check whether a larger original exists in `public/images`; if not, leave it and report.
+- `HeroSlider` resize listener → `ResizeObserver` on the track (snaps back to the current slide after any size change, including text scaling).
+- `ScrollToTop.astro:19`: per-scroll-event listener → `IntersectionObserver` sentinel (widely available; guide `scroll-position-aware-elements` "advanced fallback"). The scroll-state container query path is Chrome-only, so not used.
+- Speculation rules (guide `improve-next-page-load-performance`): `<script type="speculationrules">` prefetch same-origin `/*` with `eagerness: "moderate"`, excluding `/_pagefind/*`, `/attachments/*`, `/attachment/*`, `/files/*` and file extensions (pdf/docx/pptx/zip). Prefetch only, not prerender (the hero autoplay and Pagefind would run in prerender). Chromium-only; ignored elsewhere.
+- `Head.astro:33-34`: `shortcut icon` duplicates `icon`; `apple-touch-icon` points at a 16 KB `.ico`. Generate a 180×180 PNG from the existing logo icon and point `apple-touch-icon` at it; drop `shortcut icon`.
+- `ACCESSIBILITY_PLAN.md` describes the Next.js era (`HeroSlider.tsx`, old colours). Deletion candidate — reviewer opinion wanted.
+
+## Out of scope (with reasons)
+
+- **Single-tree popover + anchor-positioned navbar** (guide `navbar`): Popover is Baseline *newly* available (2025-01; iOS 18.3) and anchor positioning since 2026-01. Older iOS Safari users would need the polyfill plus a positioning fallback. The current disclosure pattern is widely supported; fixing its semantics (item 4) gets most of the benefit.
+- **scroll-state container queries** for back-to-top: Chrome-only.
+- **Carousel rebuild** (`::scroll-marker`, scroll-driven effects): current scroll-snap slider already follows the carousel guide's structure (named region, roledescription, pause, inert off-slides, reduced motion).
+- **Cross-document view transitions**: Firefox lacks it; motion for low-vision users is a design call. Can be added later behind `prefers-reduced-motion: no-preference`.
+- **Content-Security-Policy**: can silently break production (Pagefind WASM + dynamic import, Astro-inlined module scripts, JSON-LD, YouTube iframes, CMS image host). Needs a real-browser report-only rollout; separate task.
+- **Copy changes** beyond UI chrome; LINE invite placement unchanged.
+
+## Verification gates (all before merge)
+
+1. `npm test`, `npm run lint`, `npm run check:content`, `npm run check:assets`.
+2. `CONTENT_SOURCE=snapshot npm run build` + `npm run check:a11y`.
+3. Playwright (Chromium + WebKit) against `npm run preview`: dialog, header dropdowns, drawer, slider, back-to-top at 320/375/1440px; forced-colors; reduced-motion; enlarged text.
+4. Push branch → GitHub CI green.
+5. CMS API reachable (`curl -sf https://member.usher.org.tw/api/v1/organization-profile`).
+6. Merge to main = production deploy; `gh run watch`; check live: new markup marker (e.g. `closedby`), search works, `/blog` → `/news` 308. Rollback: `npx wrangler rollback`.
+
+## Review log
+
+(filled after review)
